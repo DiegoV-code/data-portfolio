@@ -133,7 +133,7 @@
               },
               "queryRef": "Ordini.Giorni medi di consegna",
               "nativeQueryRef": "Giorni medi di consegna",
-              "displayName": "Giorni consegna"
+              "displayName": "Consegna media (gg)"
             },
             {
               "field": {
@@ -148,7 +148,7 @@
               },
               "queryRef": "Ordini.Giorni medi di ritardo",
               "nativeQueryRef": "Giorni medi di ritardo",
-              "displayName": "Giorni di ritardo"
+              "displayName": "Ritardo medio (gg)"
             }
           ]
         }

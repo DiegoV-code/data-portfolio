@@ -1,0 +1,160 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "ordini_v11",
+  "position": {
+    "x": 16,
+    "y": 444,
+    "z": 11000,
+    "width": 1248,
+    "height": 260,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Cliente"
+                    }
+                  },
+                  "Property": "Territorio"
+                }
+              },
+              "queryRef": "Cliente.Territorio",
+              "nativeQueryRef": "Territorio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ordini"
+                    }
+                  },
+                  "Property": "Numero ordini"
+                }
+              },
+              "queryRef": "Ordini.Numero ordini",
+              "nativeQueryRef": "Numero ordini"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ordini"
+                    }
+                  },
+                  "Property": "Quantità ordinata"
+                }
+              },
+              "queryRef": "Ordini.Quantità ordinata",
+              "nativeQueryRef": "Quantità ordinata"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ordini"
+                    }
+                  },
+                  "Property": "Quantità prelevata"
+                }
+              },
+              "queryRef": "Ordini.Quantità prelevata",
+              "nativeQueryRef": "Quantità prelevata"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ordini"
+                    }
+                  },
+                  "Property": "% prelevata"
+                }
+              },
+              "queryRef": "Ordini.% prelevata",
+              "nativeQueryRef": "% prelevata"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Ordini"
+                    }
+                  },
+                  "Property": "Giorni medi alla consegna prevista"
+                }
+              },
+              "queryRef": "Ordini.Giorni medi alla consegna prevista",
+              "nativeQueryRef": "Giorni medi alla consegna prevista"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Ordini"
+                  }
+                },
+                "Property": "Quantità ordinata"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Ordini per territorio'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

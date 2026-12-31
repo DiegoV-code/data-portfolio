@@ -3,3 +3,5 @@ data/
 *.mdf
 *.ldf
 .env
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

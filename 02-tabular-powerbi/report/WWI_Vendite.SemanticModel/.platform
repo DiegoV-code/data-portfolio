@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "WWI_Vendite"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "613ca228-e5eb-45bf-9e69-30c3f24a8951"
+  }
+}

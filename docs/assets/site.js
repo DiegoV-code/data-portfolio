@@ -351,19 +351,20 @@
     matchMedia("(min-width: 48rem)").addEventListener("change", () => toggle(false));
   }
 
-  /* ---------- Report: una domanda per pagina ---------- */
+  /* ---------- Report da sfogliare ---------- */
 
-  function report() {
-    const list = $(".tabs"), tabs = $$("[role=tab]", list), panels = $$(".panel"), dialog = $(".zoom");
-    const strip = $(".panels"), phone = matchMedia("(max-width: 47.99rem) and (orientation: portrait)");
-    const pill = document.createElement("span");
-    pill.className = "pill"; pill.setAttribute("aria-hidden", "true");
-    list.prepend(pill);
+  const phone = matchMedia("(max-width: 47.99rem) and (orientation: portrait)");
+
+  function gallery(root) {
+    const list = $(".tabs", root), tabs = $$("[role=tab]", list), panels = $$(".panel", root), strip = $(".panels", root);
+    const line = document.createElement("span");
+    line.className = "line"; line.setAttribute("aria-hidden", "true");
+    list.prepend(line);
     let current = 0, running = null;
 
     const mark = duration => {
       const t = tabs[current];
-      gsap.to(pill, { x: t.offsetLeft, y: t.offsetTop, width: t.offsetWidth, height: t.offsetHeight, duration: calm ? 0 : duration, ease: "power3.inOut" });
+      gsap.to(line, { x: t.offsetLeft, y: t.offsetTop + t.offsetHeight - 3, width: t.offsetWidth, duration: calm ? 0 : duration, ease: "power3.inOut" });
     };
 
     function select(i) {
@@ -393,13 +394,13 @@
       select(i);
       list.scrollTo({ left: tabs[i].offsetLeft - (list.clientWidth - tabs[i].offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
       next.classList.add("on");
-      const finish = () => { old.classList.remove("on"); gsap.set([old, next, ...$$(".answer, .shot", old), ...$$(".answer, .shot", next)], { clearProps: "all" }); running = null; };
+      const finish = () => { old.classList.remove("on"); gsap.set([old, next, ...$$(".finding, .shot", old), ...$$(".finding, .shot", next)], { clearProps: "all" }); running = null; };
       if (calm) return finish();
       const hidden = side > 0 ? "inset(-5rem 0% -8rem 100%)" : "inset(-5rem 100% -8rem 0%)";
       running = gsap.timeline({ onComplete: finish })
         .set(next, { zIndex: 1 })
-        .to($(".answer", old), { opacity: 0, duration: .15 }, 0)
-        .fromTo($(".answer", next), { opacity: 0, x: 24 * side }, { opacity: 1, x: 0, duration: .45, ease: "power2.out" }, .12)
+        .to($(".finding", old), { opacity: 0, duration: .15 }, 0)
+        .fromTo($(".finding", next), { opacity: 0, x: 24 * side }, { opacity: 1, x: 0, duration: .45, ease: "power2.out" }, .12)
         .fromTo($(".shot", next), { clipPath: hidden }, { clipPath: "inset(-5rem 0% -8rem 0%)", duration: .65, ease: "power3.inOut" }, 0)
         .to($(".shot", old), { x: -28 * side, duration: .65, ease: "power3.inOut" }, 0);
     }
@@ -411,9 +412,11 @@
       event.preventDefault(); open(goal); tabs[goal].focus({ preventScroll: true });
     });
     new ResizeObserver(() => mark(0)).observe(list);
+  }
 
-    // Immagine a tutto schermo: cresce dal punto in cui si trova, dove il browser lo sa fare
-    const large = $("img", dialog);
+  // Immagine a tutto schermo: cresce dal punto in cui si trova, dove il browser lo sa fare
+  function zoom() {
+    const dialog = $(".zoom"), large = $("img", dialog);
     let small = null;
     const swap = (change, a, b) => {
       if (calm || !document.startViewTransition) return change();
@@ -437,7 +440,7 @@
   /* ---------- Dettagli ---------- */
 
   function details() {
-    $$(".glyph, .path, .face").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 78%", once: true, onEnter: () => el.classList.add("in") }));
+    $$(".panels, .checks").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 62%", once: true, onEnter: () => el.classList.add("in") }));
 
     const copy = $("[data-copy]");
     if (navigator.clipboard) {
@@ -454,7 +457,8 @@
   const start = story();
   header();
   menu();
-  report();
+  $$(".gallery").forEach(gallery);
+  zoom();
   details();
   window.siteReady = true;
   Promise.race([document.fonts.ready, new Promise(done => setTimeout(done, 1200))]).then(() => {

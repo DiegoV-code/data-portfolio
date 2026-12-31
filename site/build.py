@@ -1,10 +1,8 @@
 """Genera il sito in docs/: una pagina in italiano e una in inglese.
 
-Uso: python site/build.py   (serve Pillow, per convertire le immagini del report)
+Uso: python site/build.py   (serve Pillow, per le immagini del report)
 """
 import json
-import math
-import random
 import shutil
 from html import escape
 from pathlib import Path
@@ -42,16 +40,16 @@ T = {
     "path": "", "other": "en", "other_label": "English", "locale": "it_IT", "thousands": ".",
     "shots": ["1-sintesi", "2-prodotti", "3-clienti", "4-venditori", "5-consegne", "6-dettaglio"], "phone": "telefono",
     "title": "Diego Vianello, data analyst a Venezia",
-    "description": "Costruisco report in Power BI e in Excel, metto in ordine database SQL e automatizzo il lavoro ripetitivo. "
-                   "Qui c'è un progetto completo, dal database al report.",
+    "description": "Faccio report in Power BI e in Excel, sistemo database SQL e automatizzo i lavori che si ripetono. "
+                   "Qui trovi un progetto completo, dal database al report.",
     "job": "Data analyst",
     "skip": "Vai al contenuto",
     "nav_label": "Sezioni",
     "nav": [("progetto", "Progetto"), ("servizi", "Cosa faccio"), ("chi-sono", "Chi sono")],
     "write": "Scrivimi",
-    "h1": "Trasformo dati sparsi in risposte chiare",
-    "intro": "Sono Diego Vianello, data analyst a Venezia. Costruisco report in Power BI e in Excel, "
-             "metto in ordine database SQL e automatizzo il lavoro ripetitivo.",
+    "h1": "Sono Diego e metto in ordine i dati",
+    "intro": "Faccio il data analyst a Venezia. Costruisco report in Power BI e in Excel, sistemo database SQL "
+             "e automatizzo i lavori che si ripetono.",
     "see": "Guarda il progetto",
     "months": ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"],
     "keys": ["22.125 ordini in disordine. Scorri e li metto in fila.",
@@ -60,77 +58,80 @@ T = {
              [("late", "1.285 per merce che mancava"), ("odd", "3 per altri motivi")]],
     "tip": ["consegnati", "in ritardo"],
     "table": ("Ordini consegnati nel 2015, per mese", "Mese", "Consegnati", "In ritardo", "In ritardo per altri motivi"),
-    "steps": [("Prima li metto in ordine",
-               "Sono le consegne di un anno di un grossista: 22.125 ordini presi dal gestionale, ripuliti e messi in "
-               "fila per mese. I dati sono un esempio pubblico di Microsoft."),
-              ("Poi cerco cosa non va",
-               "In giallo le consegne in ritardo: una su 17. Non è stato un mese storto, succede tutto l'anno."),
-              ("E trovo il perché",
-               "Ora ogni punto è un ordine in ritardo. Su 1.288, in 1.285 casi la merce mancava in magazzino al primo "
-               "invio. Il corriere non c'entra: adesso si sa cosa sistemare.")],
-    "report_title": "Sei domande, sei risposte",
-    "report_text": "Il lavoro finito è un report Power BI: ogni pagina risponde a una domanda che un'azienda si fa davvero.",
+    "steps": [("Un anno di ordini, mese per mese",
+               "Sono le consegne di un grossista nel 2015. Le ho prese dal gestionale, ripulite e contate: 22.125. "
+               "Il grossista è inventato, i dati sono un esempio pubblico di Microsoft."),
+              ("Uno su 17 arriva in ritardo",
+               "Sono quelli in giallo. Non è stato un mese storto: ce ne sono sempre, dal 6,9% di gennaio al 4,5% di dicembre."),
+              ("Quasi sempre mancava la merce",
+               "Qui ogni punto è un ordine in ritardo, 1.288 in tutto. In 1.285 casi il magazzino non aveva tutto al primo "
+               "invio. Il corriere non c'entra: da sistemare sono le scorte.")],
+    "report_title": "E questo è il report",
+    "report_text": "L'ho fatto in Power BI: sei pagine, dalla visione d'insieme al singolo cliente. "
+                   "In giallo ho segnato dove guardare.",
     "report_label": "Pagine del report",
     "zoom": "Ingrandisci", "close": "Chiudi",
-    "report": [("Come sta andando?",
-                "54 milioni di dollari nel 2015, l'8,1% in più dell'anno prima. Il margine tiene, al 49,9%.",
+    "report": [("Sintesi",
+                "Il 2015 chiude a 54 milioni di dollari, l'8,1% in più dell'anno prima. Il margine resta al 49,9%.",
                 "Pagina Sintesi direzionale: fatturato, margine, andamento mensile, categorie e territori"),
-               ("Quali prodotti contano?",
+               ("Prodotti",
                 "67 prodotti su 219 fanno l'80% del fatturato. Gli altri 152 si dividono il resto.",
                 "Pagina Prodotti: i primi 15 per fatturato e la curva di Pareto"),
-               ("Dipendiamo da pochi clienti?",
-                "No. I primi dieci pesano il 2,6% e i clienti attivi sono 657: perderne uno non sposta i conti.",
+               ("Clienti",
+                "I primi dieci clienti valgono solo il 2,6% del fatturato: se se ne va uno, i conti tengono.",
                 "Pagina Clienti: fatturato e margine di ogni cliente, primi dieci e gruppi d'acquisto"),
-               ("Chi sta crescendo?",
-                "Tutti e dieci i venditori, ma con passi molto diversi: da +1,0% a +18,1%.",
+               ("Venditori",
+                "Crescono tutti e dieci, ma chi dell'1% e chi del 18%.",
                 "Pagina Venditori: fatturato e variazione sull'anno precedente"),
-               ("Consegniamo in tempo?",
-                "Nel 94,2% dei casi. E i ritardi nascono quasi tutti dalla merce che manca, non dal trasporto.",
+               ("Consegne",
+                "Quando un ordine tarda, spesso tarda parecchio: 608 ritardi su 1.288 superano la settimana.",
                 "Pagina Ordini e consegne: puntualità per mese, giorni di ritardo e territori"),
-               ("E un singolo cliente?",
-                "Un clic destro sul nome apre la sua scheda: cosa compra, quanto rende, se riceve in tempo.",
+               ("Dettaglio cliente",
+                "Clic destro su un cliente e si apre la sua scheda. Il primo per fatturato compra il 68,5% in più, "
+                "ma un ordine su nove gli arriva tardi: è da chiamare.",
                 "Pagina Dettaglio cliente: fatturato, margine, categorie e prodotti acquistati")],
-    "under_title": "Cosa c'è sotto",
-    "under_text": "Un report vale quanto i dati che ha sotto. Per questo la parte più grande del lavoro non si vede.",
-    "under": [("SQL Server", "Un data warehouse a stella con caricamento incrementale, 16 controlli di qualità e 15 prove automatiche."),
-              ("Analysis Services", "Un modello con 79 misure DAX e accessi per territorio. 46 risultati confrontati uno a uno con il database."),
-              ("Power BI", "Sei pagine, in italiano e in inglese, salvate come codice e versionate su Git insieme a tutto il resto.")],
-    "code": "Leggi il codice su GitHub",
-    "do_title": "Cosa posso fare per te",
-    "do": [("Un report che si capisce subito",
-            "Parto dalle domande che ti servono davvero e ci costruisco sopra il report, in Power BI o in Excel. "
-            "Se ne hai già uno lento o confuso, lo rimetto a posto."),
-           ("Un Excel che non si rompe",
-            "Un modello dati in Power Pivot con misure DAX, dentro il file che usi già. Si aggiorna con un clic, "
-            "senza copiare formule da un foglio all'altro."),
-           ("I dati in un posto solo",
-            "Riunisco gestionale, Excel e file sparsi in un unico database SQL, con controlli che avvisano quando un numero non torna."),
-           ("Meno lavoro a mano",
-            "Se ogni settimana qualcuno copia, incolla e rinomina file, lo affido a uno script. Python, PowerShell o AI, secondo il caso.")],
+    "check_title": "I numeri li controllo due volte",
+    "check_text": ["Una volta con il modello del report, una con una query scritta a parte sul database. Se i due risultati "
+                   "sono diversi, c'è un errore da trovare. I confronti sono 46 e tornano tutti.",
+                   "Sotto ci sono un data warehouse in SQL Server, che a ogni caricamento prende solo le novità, e un modello "
+                   "Analysis Services con 79 misure DAX e accessi per territorio."],
+    "check_head": ("Cinque dei 46 confronti", "Risultato", "Modello", "Database"),
+    "checks": [("Fatturato 2015", "53.991.490,45"), ("Crescita sul 2014", "8,14%"), ("Consegne puntuali nel 2015", "94,18%"),
+               ("Ritardi per merce che mancava", "1.285"), ("Cosa vede il responsabile Southwest", "23.924.720,30")],
+    "code": "Guarda il codice su GitHub",
+    "do_title": "Cosa faccio",
+    "do": [("Report in Power BI",
+            "Mi dici quali decisioni devi prendere e costruisco il report intorno a quelle. Se ne hai già uno lento o "
+            "difficile da leggere, lo sistemo."),
+           ("Excel e Power Pivot",
+            "Metto un modello dati dentro il file che usi già, con le misure in DAX. Si aggiorna con un clic e non ci sono "
+            "più formule da ricopiare da un foglio all'altro."),
+           ("Database SQL",
+            "Porto in un solo database quello che oggi è sparso tra gestionale, Excel e altri file, con controlli che "
+            "avvisano quando un numero non torna."),
+           ("Automazioni e AI",
+            "Copiare, incollare e rinominare file ogni settimana è un lavoro da script: lo scrivo in Python o in PowerShell. "
+            "Se serve l'AI, la collego ai tuoi dati con un server MCP.")],
     "me_title": "Chi sono",
-    "me": ["Faccio il data analyst a tempo pieno. Seguo ogni lavoro dalla prima richiesta al report finito: analizzo grandi "
-           "volumi di dati su SQL Server e Oracle, costruisco i modelli in Tabular o in Power Pivot e scrivo le misure DAX. "
+    "me": ["Lavoro come data analyst a tempo pieno e seguo le richieste dall'inizio alla fine: analizzo i dati su SQL Server "
+           "e Oracle, costruisco il modello in Tabular o in Power Pivot, scrivo le misure DAX e consegno il report. "
            "I clienti sono internazionali, quindi lavoro in italiano e in inglese.",
-           "Costruisco anche server MCP e plugin: collegano l'AI ai database e agli strumenti di lavoro, così può svolgere "
-           "attività che oggi si fanno a mano. Su questi temi ho fatto anche lezione nell'academy della mia azienda, per "
-           "spiegare come funzionano i modelli e cosa sono gli MCP."],
+           "Mi occupo anche di AI. Costruisco server MCP e plugin che la collegano ai database e agli strumenti di lavoro, "
+           "per automatizzare attività che oggi si fanno a mano. Ho fatto anche lezione all'academy della mia azienda, "
+           "per spiegare ai colleghi come funzionano questi modelli e cosa sono gli MCP.",
+           "Ho cominciato dal web, con un corso da sviluppatore full stack all'Accademia delle Professioni di Padova "
+           "(2023-2024). Poi l'ITS Mario Volpato, AI and Data Specialist, chiuso nel 2026 con 97/100 e una tesi sui server "
+           "MCP. In azienda sono entrato in stage nel 2025 e mi hanno assunto mentre studiavo."],
     "facts": [("Dati", "SQL Server, Oracle, modellazione dimensionale"),
-              ("Report", "Power BI, DAX avanzato, cubi Tabular"),
               ("Excel", "Excel avanzato, modelli dati in Power Pivot"),
-              ("Automazione", "Python, PowerShell"),
+              ("Report", "Power BI, DAX avanzato, cubi Tabular"),
+              ("Automazioni", "Python, PowerShell"),
               ("AI", "Claude, server MCP, plugin e skill, basi di machine learning"),
-              ("In squadra", "Azure DevOps, Wrike, ticketing"),
               ("Web", "HTML, CSS, JavaScript, PHP con Laravel"),
+              ("In squadra", "Azure DevOps, Wrike, ticketing"),
               ("Lingue", "Italiano madrelingua. Inglese ogni giorno al lavoro: B2 in lettura e ascolto, B1 scritto e parlato")],
-    "path_title": "Percorso",
-    "stages": [("2023-2024", "Web developer full stack",
-                "Accademia delle Professioni, Padova. HTML, CSS, JavaScript, PHP con Laravel, database SQL e NoSQL."),
-               ("2024-2026", "AI and Data Specialist",
-                "ITS Mario Volpato, 97/100. Tesi sui server MCP e i plugin che collegano Claude ai database e agli strumenti di lavoro."),
-               ("Dal 2025", "Data analyst",
-                "Entrato in stage, assunto mentre studiavo. Modelli dati, report in Power BI e in Excel, automazioni in Python e PowerShell.")],
-    "end_title": "Hai dati da mettere in ordine?",
-    "end_text": "Raccontami in due righe cosa ti serve, per un progetto o per una proposta di lavoro.",
+    "end_title": "Scrivimi",
+    "end_text": "Per un progetto, per una proposta di lavoro o per una domanda. Bastano due righe.",
     "copy": "Copia l'indirizzo", "copied": "Copiato",
     "note": "I dati del progetto vengono da WideWorldImporters, il database di esempio di Microsoft: è una dimostrazione, "
             "non il lavoro per un cliente.",
@@ -139,16 +140,16 @@ T = {
     "path": "en/", "other": "it", "other_label": "Italiano", "locale": "en_US", "thousands": ",",
     "shots": ["1-summary", "2-products", "3-customers", "4-salespeople", "5-deliveries", "6-customer-detail"], "phone": "phone",
     "title": "Diego Vianello, data analyst in Venice, Italy",
-    "description": "I build reports in Power BI and Excel, tidy up SQL databases and automate repetitive work. "
+    "description": "I build reports in Power BI and Excel, sort out SQL databases and automate the jobs that keep coming back. "
                    "See a complete project, from database to report.",
     "job": "Data analyst",
     "skip": "Skip to content",
     "nav_label": "Sections",
-    "nav": [("project", "Project"), ("services", "What I do"), ("about", "About")],
+    "nav": [("project", "Project"), ("services", "What I do"), ("about", "About me")],
     "write": "Email me",
-    "h1": "I turn scattered data into clear answers",
-    "intro": "I'm Diego Vianello, a data analyst in Venice, Italy. I build reports in Power BI and Excel, "
-             "tidy up SQL databases and automate repetitive work.",
+    "h1": "I'm Diego and I put data in order",
+    "intro": "I'm a data analyst in Venice, Italy. I build reports in Power BI and Excel, sort out SQL databases "
+             "and automate the jobs that keep coming back.",
     "see": "See the project",
     "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     "keys": ["22,125 orders, out of order. Scroll and I'll line them up.",
@@ -157,118 +158,137 @@ T = {
              [("late", "1,285 because of missing stock"), ("odd", "3 for other reasons")]],
     "tip": ["delivered", "late"],
     "table": ("Orders delivered in 2015, by month", "Month", "Delivered", "Late", "Late for other reasons"),
-    "steps": [("First I put them in order",
-               "This is one year of deliveries for a wholesaler: 22,125 orders pulled from its business system, cleaned "
-               "up and lined up by month. It is public sample data from Microsoft."),
-              ("Then I look for what's wrong",
-               "Late deliveries are in yellow: one in 17. It wasn't one bad month, it happens all year round."),
-              ("And I find out why",
-               "Now every dot is one late order. In 1,285 cases out of 1,288 the goods were missing from the warehouse on "
-               "the first shipment. The courier isn't the problem, so now you know what to fix.")],
-    "report_title": "Six questions, six answers",
-    "report_text": "The finished work is a Power BI report: each page answers a question a business really asks.",
+    "steps": [("A year of orders, month by month",
+               "These are a wholesaler's deliveries in 2015. I pulled them from its business system, cleaned them up and "
+               "counted them: 22,125. The wholesaler is made up, the data is a public sample from Microsoft."),
+              ("One in 17 arrives late",
+               "Those are the yellow ones. It wasn't one bad month: they turn up all year, from 6.9% in January to 4.5% in December."),
+              ("Nearly always, stock was missing",
+               "Here every dot is a late order, 1,288 in all. In 1,285 cases the warehouse didn't have everything for the "
+               "first shipment. The courier isn't to blame: it's the stock that needs fixing.")],
+    "report_title": "And this is the report",
+    "report_text": "I built it in Power BI: six pages, from the big picture down to a single customer. "
+                   "I've marked in yellow where to look.",
     "report_label": "Report pages",
     "zoom": "Enlarge", "close": "Close",
-    "report": [("How are we doing?",
-                "$54 million in 2015, up 8.1% on the year before. Margin holds steady at 49.9%.",
+    "report": [("Summary",
+                "2015 closes at $54 million, up 8.1% on the year before. Margin stays at 49.9%.",
                 "Executive summary page: revenue, margin, monthly trend, categories and territories"),
-               ("Which products matter?",
+               ("Products",
                 "67 products out of 219 bring in 80% of revenue. The other 152 share the rest.",
                 "Products page: top 15 by revenue and the Pareto curve"),
-               ("Do we rely on a few customers?",
-                "No. The top ten make up 2.6% of revenue and 657 customers are active: losing one wouldn't hurt.",
+               ("Customers",
+                "The top ten customers are only 2.6% of revenue: if one leaves, the numbers hold.",
                 "Customers page: revenue and margin of each customer, top ten and buying groups"),
-               ("Who is growing?",
-                "All ten salespeople, at very different speeds: from +1.0% to +18.1%.",
+               ("Salespeople",
+                "All ten are growing, but some by 1% and some by 18%.",
                 "Salespeople page: revenue and change on the previous year"),
-               ("Do we deliver on time?",
-                "94.2% of the time. Almost every delay comes from missing stock, not from transport.",
+               ("Deliveries",
+                "When an order is late, it's often very late: 608 of the 1,288 delays are longer than a week.",
                 "Orders and deliveries page: punctuality by month, days late and territories"),
-               ("What about one customer?",
-                "Right-click a name to open their page: what they buy, what they earn you, whether orders arrive on time.",
+               ("Customer detail",
+                "Right-click a customer and their page opens. The biggest one buys 68.5% more than last year, "
+                "yet one order in nine reaches them late. Worth a call.",
                 "Customer detail page: revenue, margin, categories and products bought")],
-    "under_title": "What's underneath",
-    "under_text": "A report is only as good as the data below it. That's why most of the work is out of sight.",
-    "under": [("SQL Server", "A star-schema data warehouse with incremental loads, 16 quality checks and 15 automated tests."),
-              ("Analysis Services", "A model with 79 DAX measures and access by territory. 46 results checked one by one against the database."),
-              ("Power BI", "Six pages, in Italian and English, saved as code and versioned in Git with everything else.")],
-    "code": "Read the code on GitHub",
-    "do_title": "What I can do for you",
-    "do": [("A report people get at a glance",
-            "I start from the questions you actually need answered and build the report around them, in Power BI or Excel. "
-            "If you already have one that is slow or confusing, I fix it."),
-           ("An Excel file that doesn't break",
-            "A Power Pivot data model with DAX measures, inside the file you already use. It refreshes with one click, "
-            "with no formulas to copy from sheet to sheet."),
-           ("Your data in one place",
-            "I bring your business software, Excel sheets and stray files into one SQL database, with checks that warn you when a number doesn't add up."),
-           ("Less manual work",
-            "If someone copies, pastes and renames files every week, I hand that to a script. Python, PowerShell or AI, whichever fits.")],
+    "check_title": "I check the numbers twice",
+    "check_text": ["Once with the report's model, once with a separate query on the database. If the two results differ, "
+                   "there's a mistake to find. There are 46 comparisons and they all match.",
+                   "Underneath there's a data warehouse in SQL Server, which only picks up what's new at each load, and an "
+                   "Analysis Services model with 79 DAX measures and access by territory."],
+    "check_head": ("Five of the 46 comparisons", "Result", "Model", "Database"),
+    "checks": [("Revenue in 2015", "53,991,490.45"), ("Growth on 2014", "8.14%"), ("On-time deliveries in 2015", "94.18%"),
+               ("Delays caused by missing stock", "1,285"), ("What the Southwest manager sees", "23,924,720.30")],
+    "code": "See the code on GitHub",
+    "do_title": "What I do",
+    "do": [("Power BI reports",
+            "Tell me which decisions you need to make and I build the report around them. If you already have one that's slow "
+            "or hard to read, I fix it."),
+           ("Excel and Power Pivot",
+            "I put a data model inside the file you already use, with the measures in DAX. One click refreshes it, and there "
+            "are no more formulas to copy from sheet to sheet."),
+           ("SQL databases",
+            "I bring what's now spread across business software, Excel and other files into one database, with checks that "
+            "warn you when a number doesn't add up."),
+           ("Automation and AI",
+            "Copying, pasting and renaming files every week is a job for a script: I write it in Python or PowerShell. "
+            "If AI helps, I connect it to your data with an MCP server.")],
     "me_title": "About me",
-    "me": ["I'm a full-time data analyst. I follow each job from the first request to the finished report: I analyse large "
-           "volumes of data on SQL Server and Oracle, build the models in Tabular or Power Pivot and write the DAX measures. "
+    "me": ["I work full time as a data analyst and follow each request from start to finish: I analyse the data on SQL Server "
+           "and Oracle, build the model in Tabular or Power Pivot, write the DAX measures and deliver the report. "
            "The clients are international, so I work in Italian and English.",
-           "I also build MCP servers and plugins: they connect AI to databases and work tools, so it can take on tasks that "
-           "people do by hand today. I've taught these topics at my company's academy too, explaining how the models work and "
-           "what MCP is."],
+           "I also work with AI. I build MCP servers and plugins that connect it to databases and work tools, to automate "
+           "things people do by hand today. I've taught at my company's academy too, explaining to colleagues how these "
+           "models work and what MCP is.",
+           "I started on the web, with a full stack developer course at the Accademia delle Professioni in Padua (2023-2024). "
+           "Then came ITS Mario Volpato, AI and Data Specialist, finished in 2026 with 97/100 and a thesis on MCP servers. "
+           "I joined my company as an intern in 2025 and was hired while still studying."],
     "facts": [("Data", "SQL Server, Oracle, dimensional modelling"),
-              ("Reports", "Power BI, advanced DAX, Tabular cubes"),
               ("Excel", "Advanced Excel, Power Pivot data models"),
+              ("Reports", "Power BI, advanced DAX, Tabular cubes"),
               ("Automation", "Python, PowerShell"),
               ("AI", "Claude, MCP servers, plugins and skills, machine learning basics"),
-              ("Teamwork", "Azure DevOps, Wrike, ticketing"),
               ("Web", "HTML, CSS, JavaScript, PHP with Laravel"),
+              ("Teamwork", "Azure DevOps, Wrike, ticketing"),
               ("Languages", "Italian, native. English every day at work: B2 reading and listening, B1 writing and speaking")],
-    "path_title": "Path",
-    "stages": [("2023-2024", "Full stack web developer",
-                "Accademia delle Professioni, Padua. HTML, CSS, JavaScript, PHP with Laravel, SQL and NoSQL databases."),
-               ("2024-2026", "AI and Data Specialist",
-                "ITS Mario Volpato, 97/100. Thesis on the MCP servers and plugins that connect Claude to databases and work tools."),
-               ("Since 2025", "Data analyst",
-                "Joined as an intern, hired while still studying. Data models, Power BI and Excel reports, automations in Python and PowerShell.")],
-    "end_title": "Got data that needs sorting out?",
-    "end_text": "Tell me in a couple of lines what you need, whether it's a project or a job offer.",
+    "end_title": "Email me",
+    "end_text": "For a project, a job offer or a question. A couple of lines is enough.",
     "copy": "Copy address", "copied": "Copied",
     "note": "The project uses WideWorldImporters, Microsoft's sample database: it is a demonstration, not client work.",
 },
 }
 
-
-def glyph(start, end, box="0 0 120 120", radius=5.6, sun=(), extra="", name=""):
-    """Disegno a punti: ogni punto va da start a end quando entra nello schermo."""
-    dots = "".join(
-        f'<circle r="{radius}" style="--a:{a[0]:.0f}px;--b:{a[1]:.0f}px;--c:{b[0]:.0f}px;--d:{b[1]:.0f}px;--i:{i}"'
-        f'{' class="sun"' if i in sun else ""}/>' for i, (a, b) in enumerate(zip(start, end)))
-    return f'<svg class="glyph {name}" viewBox="{box}" aria-hidden="true">{dots}{extra}</svg>'
-
-
-def scattered(n, width, height, seed):
-    draw = random.Random(seed)
-    return [(draw.uniform(0, width), draw.uniform(0, height)) for _ in range(n)]
+# Dove guardare in ogni pagina del report: zone (sinistra, alto, destra, basso) sull'immagine larga e su quella del telefono
+CARD = [(.02 + .1968 * i, .172, .195 + .1968 * i, .238) for i in range(5)]                  # il numero in una riga di cinque schede
+QUARTER = [(.02 + .246 * i, .172, .235 + .246 * i, .238) for i in range(4)]                 # e in una di quattro
+HALF = [(.03, .16, .47, .25), (.53, .16, .97, .25)]                                         # le due schede sul telefono
+LOOK = [([CARD[0], CARD[2]], HALF), ([QUARTER[3]], HALF[:1]), ([QUARTER[2]], HALF[:1]),
+        ([(.94, .183, .988, .212), (.654, .474, .70, .502)], [(.825, .185, .96, .225), (.448, .868, .56, .908)]),
+        ([(.88, .365, .94, .402)], [(.70, .472, .80, .512)]), ([QUARTER[3]], [(.53, .245, .97, .32)])]
 
 
-def offer_glyphs():
-    step = 18
-    bars = [(6 + c * 2 * step, 114 - r * step) for c, h in enumerate([2, 3, 5, 7]) for r in range(h)]
-    square = [(6 + c * step, 24 + r * step) for r in range(5) for c in range(5)]
-    piles = [(x + (k % 3) * 13 + k, y + (k // 3) * 13) for x, y, n in [(4, 4, 9), (86, 30, 8), (30, 88, 8)] for k in range(n)]
-    ring = [(60 + 54 * math.sin(k * math.tau / 14), 60 - 54 * math.cos(k * math.tau / 14)) for k in range(14)]
-    row = [(6 + 8.3 * k, 60) for k in range(14)]
-    cells = range(7)
-    star = [(6 + c * step, 6 + r * step) for r in cells for c in cells if (c in (2, 3, 4)) == (r in (2, 3, 4))]
-    facts = [i for i, (x, y) in enumerate(star) if 40 < x < 80]
-    runner = '<g class="runner"><circle class="sun" cx="60" cy="6" r="9.5"/></g>'
-    return [glyph(scattered(len(bars), 114, 114, 4), bars, sun=range(10, 17)),
-            glyph(scattered(len(star), 114, 114, 6), star, sun=facts),      # schema a stella, il fatto al centro
-            glyph(piles, square), glyph(row, ring, extra=runner)]
+def marks(source, zones, kind):
+    """Evidenziatore sui numeri citati nel testo: in ogni zona cerca la scritta e ci passa sopra."""
+    image = Image.open(source).convert("L")
+    width, height = image.size
+    out = ""
+    for left, top, right, bottom in zones:
+        x, y = round(left * width), round(top * height)
+        zone = image.crop((x, y, round(right * width), round(bottom * height)))
+        paper = zone.getpixel((0, 0))
+        box = zone.point(lambda v: 255 if abs(v - paper) > 60 else 0).getbbox()
+        assert box and box[0] and box[1] and box[2] < zone.width and box[3] < zone.height, f"zona da rivedere in {source.name}: {box}"
+        side, over = (box[3] - box[1]) * .35, (box[3] - box[1]) * .28
+        place = zip("xywh", ((x + box[0] - side) / width, (y + box[1] - over) / height,
+                             (box[2] - box[0] + 2 * side) / width, (box[3] - box[1] + 2 * over) / height))
+        out += f'<i class="mark {kind}" style="{";".join(f"--{k}:{v:.2%}" for k, v in place)}"></i>'
+    return out
 
 
-def bubble():
-    """Fumetto della sezione contatti: il contorno si compone, i tre punti al centro aspettano una risposta."""
-    cells = ([(x, 0) for x in range(1, 14)] + [(14, y) for y in range(1, 9)] + [(x, 9) for x in range(13, 5, -1)]
-             + [(5, 10), (4, 11), (3, 12), (3, 11), (3, 10)] + [(x, 9) for x in range(3, 0, -1)] + [(0, y) for y in range(8, 0, -1)])
-    typing = "".join(f'<circle class="wait" cx="{x * 16}" cy="72" r="10.5" style="--i:{i}"/>' for i, x in enumerate([4, 7, 10]))
-    return glyph(scattered(len(cells), 224, 200, 9), [(x * 16, y * 16) for x, y in cells], box="-8 -8 240 208", extra=typing, name="bubble")
+def gallery(t, label, shots, pages, zones, prefix=""):
+    """Pagine di un report: linguette sul computer, da sfogliare con il dito sul telefono."""
+    tabs = panels = ""
+    for i, (shot, (name, finding, alt), (wide, tall)) in enumerate(zip(shots, pages, zones)):
+        tab, panel = f"tab-{prefix}{i}", f"page-{prefix}{i}"
+        tabs += (f'<button role="tab" id="{tab}" aria-controls="{panel}" aria-selected="{"false" if i else "true"}"'
+                 f'{" tabindex=-1" if i else ""}>{name}</button>')
+        panels += (
+            f'<div class="panel{"" if i else " on"}" role="tabpanel" id="{panel}" aria-labelledby="{tab}"><h3>{name}</h3><p class="finding">{finding}</p>'
+            f'<a class="shot" href="img/{shot}.webp"><picture>'
+            f'<source media="{PORTRAIT}" srcset="img/{shot}-{t["phone"]}.webp" width="1200" height="1320">'
+            f'<img src="img/{shot}.webp" width="2560" height="1440" loading="lazy" decoding="async" alt="{escape(alt)}"></picture>'
+            f'{marks(SHOTS / t["path"] / f"{shot}.png", wide, "wide")}{marks(PHONE / t["path"] / f"{shot}.png", tall, "tall")}'
+            f'<span>{t["zoom"]}</span></a></div>')
+    return (f'<div class="gallery"><div class="tabs" role="tablist" aria-label="{label}">{tabs}</div>'
+            f'<div class="panels">{panels}</div></div>')
+
+
+def checks(t):
+    caption, what, model, database = t["check_head"]
+    rows = "".join(f'<tr role="row"><th role="rowheader" scope="row">{name}</th><td role="cell">{value}</td>'
+                   f'<td role="cell" class="same"><i>=</i></td><td role="cell">{value}</td></tr>' for name, value in t["checks"])
+    return (f'<table class="checks" role="table"><caption>{caption}</caption><thead role="rowgroup"><tr role="row">'
+            f'<th role="columnheader" scope="col">{what}</th><th role="columnheader" scope="col">{model}</th><td role="cell"></td>'
+            f'<th role="columnheader" scope="col">{database}</th></tr></thead><tbody role="rowgroup">{rows}</tbody></table>')
 
 
 def number(value, t):
@@ -295,21 +315,9 @@ def page(lang):
     keys = "".join('<p class="key">' + (k if isinstance(k, str) else "".join(f'<span><i class="{c}"></i>{v}</span>' for c, v in k))
                    + "</p>" for k in t["keys"])
     steps = "".join(f'<article class="scene step"><div class="copy"><h2>{h}</h2><p>{p}</p></div></article>' for h, p in t["steps"])
-    tabs = "".join(f'<button role="tab" id="tab-{i}" aria-controls="page-{i}" aria-selected="{"true" if i == 0 else "false"}"'
-                   f'{"" if i == 0 else " tabindex=-1"}>{q}</button>' for i, (q, _, _) in enumerate(t["report"]))
-    panels = "".join(
-        f'<div class="panel{" on" if i == 0 else ""}" role="tabpanel" id="page-{i}" aria-labelledby="tab-{i}">'
-        f'<h3>{q}</h3><p class="answer">{a}</p>'
-        f'<a class="shot" href="img/{shot}.webp"><picture>'
-        f'<source media="{PORTRAIT}" srcset="img/{shot}-{t["phone"]}.webp" width="1200" height="1320">'
-        f'<img src="img/{shot}.webp" width="2560" height="1440" loading="lazy" decoding="async" alt="{escape(alt)}"></picture>'
-        f'<span>{t["zoom"]}</span></a></div>'
-        for i, (shot, (q, a, alt)) in enumerate(zip(t["shots"], t["report"])))
-    under = "".join(f"<div><dt>{h}</dt><dd>{d}</dd></div>" for h, d in t["under"])
-    offers = "".join(f"<li>{g}<h3>{h}</h3><p>{d}</p></li>" for g, (h, d) in zip(offer_glyphs(), t["do"]))
+    jobs = "".join(f"<li><h3>{h}</h3><p>{d}</p></li>" for h, d in t["do"])
     facts = "".join(f"<div><dt>{h}</dt><dd>{d}</dd></div>" for h, d in t["facts"])
-    path = "".join(f'<li><p class="when">{w}</p><h4>{h}</h4><p>{d}</p></li>' for w, h, d in t["stages"])
-    me = "".join(f"<p>{p}</p>" for p in t["me"])
+    paragraphs = lambda texts: "".join(f"<p>{p}</p>" for p in texts)
     person = json.dumps({"@context": "https://schema.org", "@type": "Person", "name": "Diego Vianello", "jobTitle": t["job"],
                          "url": BASE, "image": f"{BASE}assets/diego.webp", "email": f"mailto:{MAIL}", "sameAs": [LINKEDIN, "https://github.com/DiegoV-code"],
                          "address": {"@type": "PostalAddress", "addressLocality": "Venezia", "addressCountry": "IT"}},
@@ -362,30 +370,27 @@ def page(lang):
 </div>
 {orders_table(t)}
 </section>
-<section class="report" id="{project}">
+<section class="project" id="{project}">
 <div class="wrap">
-<div class="head"><h2>{t["report_title"]}</h2><p>{t["report_text"]}</p></div>
-<div class="tabs" role="tablist" aria-label="{t["report_label"]}">{tabs}</div>
-<div class="panels">{panels}</div>
+<h2>{t["report_title"]}</h2>
+<p class="lead">{t["report_text"]}</p>
+{gallery(t, t["report_label"], t["shots"], t["report"], LOOK)}
+<div class="twice">
+<div><h2>{t["check_title"]}</h2>{paragraphs(t["check_text"])}<a class="plain" href="{REPO}">{t["code"]}</a></div>
+{checks(t)}
+</div>
 </div>
 </section>
-<section class="under">
-<div class="wrap">
-<div><h2>{t["under_title"]}</h2><p>{t["under_text"]}</p><a class="plain" href="{REPO}">{t["code"]}</a></div>
-<dl>{under}</dl>
-</div>
-</section>
-<section class="offer" id="{services}">
-<div class="wrap"><h2>{t["do_title"]}</h2><ul>{offers}</ul></div>
+<section class="work" id="{services}">
+<div class="wrap"><h2>{t["do_title"]}</h2><ul>{jobs}</ul></div>
 </section>
 <section class="me" id="{about}">
-<div class="wrap"><div class="bio"><div class="hello"><img class="face" src="{root}assets/diego.webp" width="640" height="640" loading="lazy" alt="Diego Vianello"><h2>{t["me_title"]}</h2></div>{me}</div><dl>{facts}</dl>
-<div class="path"><h3 class="visually-hidden">{t["path_title"]}</h3><ol>{path}</ol></div></div>
+<div class="wrap"><img src="{root}assets/diego.webp" width="840" height="941" loading="lazy" alt="Diego Vianello">
+<div><h2>{t["me_title"]}</h2>{paragraphs(t["me"])}<dl>{facts}</dl></div></div>
 </section>
 </main>
 <footer class="end" id="contact">
 <div class="wrap">
-{bubble()}
 <h2>{t["end_title"]}</h2>
 <p>{t["end_text"]}</p>
 <p class="mail"><a href="mailto:{MAIL}">{MAIL}</a></p>

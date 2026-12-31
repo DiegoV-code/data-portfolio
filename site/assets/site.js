@@ -325,12 +325,14 @@
   /* ---------- Testata ---------- */
 
   function header() {
-    const top = $(".top");
+    const top = $(".top"), blue = $(".story");
+    let end = 0;                                         // dove finisce il racconto: fin lì la barra resta blu
     const update = self => {
       top.classList.toggle("solid", self.scroll() > innerHeight * .5);
+      top.classList.toggle("deep", self.scroll() < end);
       top.classList.toggle("away", self.direction > 0 && self.scroll() > 120);
     };
-    ScrollTrigger.create({ start: 0, end: "max", onUpdate: update, onRefresh: update });
+    ScrollTrigger.create({ start: 0, end: "max", onUpdate: update, onRefresh: self => { end = blue.offsetTop + blue.offsetHeight - top.offsetHeight; update(self); } });
   }
 
   function menu() {

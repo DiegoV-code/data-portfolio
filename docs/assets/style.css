@@ -67,6 +67,9 @@ a { color: inherit; }
 .burger { display: none; }
 .top.solid .lang svg { box-shadow: 0 0 0 1px rgb(16 22 61 / .25); }
 .top.solid { background: var(--white); color: var(--navy); }
+.top.deep:not(.open) { color: var(--white); }
+.top.solid.deep { background: var(--cobalt); }
+.top.deep .lang svg { box-shadow: 0 0 0 2px var(--white); }
 .top.away:not(:focus-within) { transform: translateY(-101%); }
 
 /* Racconto: i punti restano fermi sullo sfondo, i testi scorrono sopra */

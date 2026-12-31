@@ -2,8 +2,8 @@
 USE [$(DwhDb)];
 GO
 CREATE OR ALTER VIEW rpt.[Date] AS
-SELECT DateKey, [Date], [Year], [Quarter], [Month], MonthName, MonthShortName, YearMonth, YearMonthName,
-       ISOWeek, WeekDayNumber, WeekDayName, IsWeekend
+SELECT DateKey, [Date], [Year], [Quarter], CONCAT(N'T', [Quarter]) AS QuarterName, [Month], MonthName, MonthShortName,
+       YearMonth, YearMonthName, ISOWeek, WeekDayNumber, WeekDayName, IsWeekend
 FROM dw.DT_Date;
 GO
 CREATE OR ALTER VIEW rpt.Customer AS
@@ -34,11 +34,28 @@ SELECT f.OrderLineID, f.OrderID, f.OrderDateKey, f.ExpectedDeliveryDateKey, f.Pi
        IIF(f.DeliveryDateKey IS NULL, 0, 1)         AS IsDelivered,
        IIF(f.DeliveryDateKey <= f.ExpectedDeliveryDateKey, 1, 0) AS IsOnTime,   -- 0 anche se non consegnata
        DATEDIFF(day, od.[Date], dd.[Date])          AS DaysToDelivery,
-       DATEDIFF(day, ed.[Date], dd.[Date])          AS DaysLate          -- negativo se in anticipo
+       x.DaysLate,                                                              -- negativo se in anticipo
+       CASE WHEN f.PickedQuantity = 0 THEN N'Non evasa'
+            WHEN f.HasBackorder = 1 THEN N'Con backorder'
+            ELSE N'Completa' END                    AS FulfilmentStatus,
+       CASE WHEN x.DaysLate IS NULL THEN N'Non consegnata'
+            WHEN x.DaysLate <= 0 THEN N'In orario'
+            ELSE N'In ritardo' END                  AS DeliveryStatus,
+       CASE WHEN x.DaysLate IS NULL THEN N'Non consegnata'
+            WHEN x.DaysLate <= 0 THEN N'In orario'
+            WHEN x.DaysLate <= 3 THEN N'1-3 giorni'
+            WHEN x.DaysLate <= 7 THEN N'4-7 giorni'
+            ELSE N'Oltre 7 giorni' END              AS DelayBand,
+       CASE WHEN x.DaysLate IS NULL THEN 4
+            WHEN x.DaysLate <= 0 THEN 0
+            WHEN x.DaysLate <= 3 THEN 1
+            WHEN x.DaysLate <= 7 THEN 2
+            ELSE 3 END                              AS DelayBandOrder
 FROM dw.FT_Orders AS f
 JOIN dw.DT_Date AS od ON od.DateKey = f.OrderDateKey
 JOIN dw.DT_Date AS ed ON ed.DateKey = f.ExpectedDeliveryDateKey
-LEFT JOIN dw.DT_Date AS dd ON dd.DateKey = f.DeliveryDateKey;
+LEFT JOIN dw.DT_Date AS dd ON dd.DateKey = f.DeliveryDateKey
+CROSS APPLY (SELECT DATEDIFF(day, ed.[Date], dd.[Date]) AS DaysLate) AS x;
 GO
 CREATE OR ALTER VIEW rpt.SecurityUserTerritory AS
 SELECT UserName, SalesTerritory

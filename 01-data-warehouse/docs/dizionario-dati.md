@@ -164,6 +164,14 @@ Fino a dove è arrivato il caricamento di ogni fatto.
 | LastLoaded | datetime2(7) |  |  | Istante fino al quale LastEditedWhen è stato letto. |
 | LoadId | int | sì |  | Caricamento che ha spostato il watermark. |
 
+## rpt.Date
+
+Calendario per i consumatori. Colonne calcolate:
+
+| Colonna | Tipo | Descrizione |
+|---|---|---|
+| QuarterName | nvarchar(5) | Trimestre leggibile, da T1 a T4. |
+
 ## rpt.Orders
 
 Ordini per i consumatori: dw.FT_Orders con gli indicatori di evasione e consegna. Colonne calcolate:
@@ -175,6 +183,10 @@ Ordini per i consumatori: dw.FT_Orders con gli indicatori di evasione e consegna
 | IsOnTime | int | 1 se consegnata entro la data prevista. Vale 0 anche se non consegnata: si legge insieme a IsDelivered. |
 | DaysToDelivery | int | Giorni tra ordine e consegna confermata; vuoto se non consegnata. |
 | DaysLate | int | Giorni tra consegna prevista e confermata (negativo se in anticipo); vuoto se non consegnata. |
+| FulfilmentStatus | nvarchar(13) | Non evasa, Con backorder o Completa. |
+| DeliveryStatus | nvarchar(14) | In orario, In ritardo o Non consegnata. |
+| DelayBand | nvarchar(14) | Fascia di ritardo sulla data prevista. |
+| DelayBandOrder | int | Ordinamento delle fasce di ritardo. |
 
 ## rpt.Sales
 

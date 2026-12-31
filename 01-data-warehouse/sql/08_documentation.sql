@@ -92,7 +92,13 @@ INSERT #d VALUES
  (N'rpt.Orders', N'IsDelivered', N'1 se la consegna è confermata.'),
  (N'rpt.Orders', N'IsOnTime', N'1 se consegnata entro la data prevista. Vale 0 anche se non consegnata: si legge insieme a IsDelivered.'),
  (N'rpt.Orders', N'DaysToDelivery', N'Giorni tra ordine e consegna confermata; vuoto se non consegnata.'),
- (N'rpt.Orders', N'DaysLate', N'Giorni tra consegna prevista e confermata (negativo se in anticipo); vuoto se non consegnata.');
+ (N'rpt.Orders', N'DaysLate', N'Giorni tra consegna prevista e confermata (negativo se in anticipo); vuoto se non consegnata.'),
+ (N'rpt.Orders', N'FulfilmentStatus', N'Non evasa, Con backorder o Completa.'),
+ (N'rpt.Orders', N'DeliveryStatus', N'In orario, In ritardo o Non consegnata.'),
+ (N'rpt.Orders', N'DelayBand', N'Fascia di ritardo sulla data prevista.'),
+ (N'rpt.Orders', N'DelayBandOrder', N'Ordinamento delle fasce di ritardo.'),
+ (N'rpt.Date', NULL, N'Calendario per i consumatori.'),
+ (N'rpt.Date', N'QuarterName', N'Trimestre leggibile, da T1 a T4.');
 
 DECLARE @T sysname, @C sysname, @Txt nvarchar(1000), @schema sysname, @name sysname, @major int, @minor int,
         @proc nvarchar(60), @type nvarchar(10);

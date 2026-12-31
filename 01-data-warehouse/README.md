@@ -9,8 +9,8 @@ Data warehouse a stella in SQL Server, caricato in modo incrementale dal databas
 | Fatti | 228.265 righe di vendita, 231.412 righe d'ordine (2013-2016) |
 | Caricamento completo | circa 7 secondi |
 | Incrementale senza novità | circa 1 secondo |
-| Controlli di qualità | 15, confrontati con la sorgente |
-| Prove di integrazione | 14 scenari |
+| Controlli di qualità | 16, confrontati con la sorgente |
+| Prove di integrazione | 15 scenari |
 
 *Tempi misurati su un PC di sviluppo con SQL Server 2025 Developer.*
 
@@ -64,6 +64,7 @@ erDiagram
         int DeliveryDateKey FK
         int PickedQuantity
         bit HasBackorder
+        bit IsBackorderResidual
     }
 ```
 
@@ -96,7 +97,7 @@ Gli script in `sql/` sono rieseguibili e vanno in ordine; `deploy.ps1` passa le 
 
 ## Qualità e prove
 
-`etl.usp_Check_Quality` confronta con la sorgente righe, importi, imposta, margine e quantità; verifica dimensioni non trovate, validità delle versioni cliente e continuità del calendario. Lo storico resta in `etl.QualityCheckResult` e uno scarto fa fallire il job.
+`etl.usp_Check_Quality` confronta con la sorgente righe, importi, imposta, margine, quantità e residui di backorder; verifica dimensioni non trovate, validità delle versioni cliente e continuità del calendario. Lo storico resta in `etl.QualityCheckResult` e uno scarto fa fallire il job.
 
 `tests/run_tests.ps1` ripristina una copia della sorgente, costruisce un data warehouse a parte, esegue il deploy due volte e poi verifica:
 
@@ -112,8 +113,9 @@ Gli script in `sql/` sono rieseguibili e vanno in ordine; `deploy.ps1` passa le 
 9. Modifica confermata in ritardo recuperata dalla finestra
 10. Riga cancellata in sorgente rimossa
 11. Consegna, puntualità e fattura annullata riportate sull'ordine
-12. Errore a metà caricamento: dati e watermark invariati, errore registrato
-13. I controlli di qualità intercettano un dato mancante
+12. Residuo di backorder marcato e smarcato anche se le sue righe non cambiano
+13. Errore a metà caricamento: dati e watermark invariati, errore registrato
+14. I controlli di qualità intercettano un dato mancante
 
 La stessa prova gira in [GitHub Actions](../.github/workflows/data-warehouse.yml) su un SQL Server Linux pulito, a ogni modifica del warehouse.
 

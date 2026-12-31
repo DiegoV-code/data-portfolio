@@ -94,6 +94,7 @@ Ordini. Grana: una riga d'ordine, con spedizione e consegna della fattura colleg
 | UnitPrice | decimal(18,2) | sì |  | Prezzo unitario. |
 | HasBackorder | bit |  |  | L'ordine non è stato evaso per intero: il residuo è passato a un nuovo ordine (BackorderOrderID). |
 | LoadId | int | sì |  | Caricamento che ha scritto la riga. |
+| IsBackorderResidual | bit |  |  | L'ordine è il residuo di un ordine precedente non evaso per intero. |
 
 ## dw.FT_Sales
 
@@ -178,6 +179,7 @@ Ordini per i consumatori: dw.FT_Orders con gli indicatori di evasione e consegna
 
 | Colonna | Tipo | Descrizione |
 |---|---|---|
+| IsBackorderResidual | int | 1 se l'ordine spedisce ciò che mancava a un ordine precedente. |
 | IsInvoiced | int | 1 se la riga è stata fatturata. |
 | IsDelivered | int | 1 se la consegna è confermata. |
 | IsOnTime | int | 1 se consegnata entro la data prevista. Vale 0 anche se non consegnata: si legge insieme a IsDelivered. |

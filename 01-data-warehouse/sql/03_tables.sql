@@ -29,7 +29,8 @@ CREATE TABLE stg.Orders (
     OrderLineID int NOT NULL PRIMARY KEY, OrderID int NOT NULL, OrderDate date NOT NULL,
     ExpectedDeliveryDate date NOT NULL, PickingDate date NULL, InvoiceDate date NULL, DeliveryDate date NULL,
     CustomerID int NOT NULL, SalespersonID int NOT NULL, StockItemID int NOT NULL,
-    Quantity int NOT NULL, PickedQuantity int NOT NULL, UnitPrice decimal(18,2) NULL, HasBackorder bit NOT NULL);
+    Quantity int NOT NULL, PickedQuantity int NOT NULL, UnitPrice decimal(18,2) NULL, HasBackorder bit NOT NULL,
+    IsBackorderResidual bit NOT NULL);
 GO
 IF OBJECT_ID(N'etl.LoadLog') IS NULL
     CREATE TABLE etl.LoadLog (
@@ -153,9 +154,15 @@ BEGIN
         PickedQuantity          int           NOT NULL,
         UnitPrice               decimal(18,2) NULL,
         HasBackorder            bit           NOT NULL,
+        IsBackorderResidual     bit           NOT NULL CONSTRAINT DF_FT_Orders_IsBackorderResidual DEFAULT 0,
         LoadId                  int           NULL);
     CREATE CLUSTERED COLUMNSTORE INDEX CCI_FT_Orders ON dw.FT_Orders;
 END
+
+-- Aggiornamento di un data warehouse creato prima di questa colonna.
+IF COL_LENGTH(N'dw.FT_Orders', N'IsBackorderResidual') IS NULL
+    ALTER TABLE dw.FT_Orders ADD IsBackorderResidual bit NOT NULL
+        CONSTRAINT DF_FT_Orders_IsBackorderResidual DEFAULT 0;
 
 -- Chi può vedere quale territorio: usata dalla sicurezza dinamica del modello Tabular.
 IF OBJECT_ID(N'dw.SecurityUserTerritory') IS NULL

@@ -173,7 +173,28 @@ IF EXISTS (SELECT 1 FROM rpt.Orders WHERE OrderID = @order AND (IsInvoiced = 1 O
     THROW 50011, 'Test 11: fattura cancellata ancora riportata sull''ordine', 1;
 PRINT 'OK 11 - consegna, puntualità e fattura annullata';
 
--- 12. Errore durante il caricamento: dati e watermark invariati, errore registrato, blocco rilasciato.
+-- 12. Backorder: il legame è sull'ordine precedente; il residuo va marcato anche se non è cambiato.
+DECLARE @parent int, @child int;
+SELECT TOP (1) @parent = OrderID FROM [$(SourceDb)].Sales.Orders AS o
+WHERE o.BackorderOrderID IS NULL
+  AND NOT EXISTS (SELECT 1 FROM [$(SourceDb)].Sales.Orders AS p WHERE p.BackorderOrderID = o.OrderID)
+ORDER BY OrderID;
+SELECT TOP (1) @child = OrderID FROM [$(SourceDb)].Sales.Orders AS o
+WHERE o.OrderID > @parent AND o.BackorderOrderID IS NULL
+  AND NOT EXISTS (SELECT 1 FROM [$(SourceDb)].Sales.Orders AS p WHERE p.BackorderOrderID = o.OrderID)
+ORDER BY OrderID;
+UPDATE [$(SourceDb)].Sales.Orders SET BackorderOrderID = @child, LastEditedWhen = SYSDATETIME() WHERE OrderID = @parent;
+EXEC etl.usp_Load_All @LookbackMinutes = 0;
+IF EXISTS (SELECT 1 FROM rpt.Orders WHERE OrderID = @child AND IsBackorderResidual = 0)
+   OR EXISTS (SELECT 1 FROM rpt.Orders WHERE OrderID = @parent AND (HasBackorder = 0 OR IsBackorderResidual = 1))
+    THROW 50012, 'Test 12: residuo di backorder non marcato', 1;
+UPDATE [$(SourceDb)].Sales.Orders SET BackorderOrderID = NULL, LastEditedWhen = SYSDATETIME() WHERE OrderID = @parent;
+EXEC etl.usp_Load_All @LookbackMinutes = 0;
+IF EXISTS (SELECT 1 FROM rpt.Orders WHERE OrderID = @child AND IsBackorderResidual = 1)
+    THROW 50012, 'Test 12: residuo di backorder non rimosso', 1;
+PRINT 'OK 12 - residuo di backorder riallineato';
+
+-- 13. Errore durante il caricamento: dati e watermark invariati, errore registrato, blocco rilasciato.
 ALTER TABLE dw.FT_Sales WITH NOCHECK ADD CONSTRAINT CK_Test_Quantity CHECK (Quantity < 1000000);
 UPDATE [$(SourceDb)].Sales.InvoiceLines SET Quantity = 2000000, LastEditedWhen = SYSDATETIME() WHERE InvoiceLineID = @line;
 DECLARE @rows int = (SELECT COUNT(*) FROM dw.FT_Sales), @failed bit = 0;
@@ -187,22 +208,22 @@ BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK;
 END CATCH;
 SET XACT_ABORT ON;
-IF @failed = 0 THROW 50012, 'Test 12: il caricamento doveva fallire', 1;
+IF @failed = 0 THROW 50013, 'Test 13: il caricamento doveva fallire', 1;
 IF (SELECT LastLoaded FROM etl.Watermark WHERE TableName = N'FT_Sales') <> @wm
    OR (SELECT COUNT(*) FROM dw.FT_Sales) <> @rows
-    THROW 50012, 'Test 12: rollback incompleto', 1;
+    THROW 50013, 'Test 13: rollback incompleto', 1;
 IF NOT EXISTS (SELECT 1 FROM etl.LoadLog WHERE ProcedureName = N'etl.usp_Load_FT_Sales' AND Status = 'Failed'
                AND ErrorMessage LIKE N'%CK_Test_Quantity%')
-    THROW 50012, 'Test 12: errore non registrato', 1;
+    THROW 50013, 'Test 13: errore non registrato', 1;
 IF APPLOCK_MODE('public', 'etl.usp_Load_All', 'Session') <> 'NoLock'
-    THROW 50012, 'Test 12: blocco non rilasciato', 1;
+    THROW 50013, 'Test 13: blocco non rilasciato', 1;
 ALTER TABLE dw.FT_Sales DROP CONSTRAINT CK_Test_Quantity;
 UPDATE [$(SourceDb)].Sales.InvoiceLines SET Quantity = 10, LastEditedWhen = SYSDATETIME() WHERE InvoiceLineID = @line;
 EXEC etl.usp_Load_All @LookbackMinutes = 0;
-PRINT 'OK 12 - errore annullato e registrato';
+PRINT 'OK 13 - errore annullato e registrato';
 
--- 13. I controlli di qualità intercettano un dato mancante.
-PRINT '(test 13: viene tolta una riga di vendita, le righe KO qui sotto sono attese)';
+-- 14. I controlli di qualità intercettano un dato mancante.
+PRINT '(test 14: viene tolta una riga di vendita, le righe KO qui sotto sono attese)';
 DELETE dw.FT_Sales WHERE InvoiceLineID = @line;
 SET @failed = 0;
 SET XACT_ABORT OFF;
@@ -213,11 +234,11 @@ BEGIN CATCH
     SET @failed = 1;
 END CATCH;
 SET XACT_ABORT ON;
-IF @failed = 0 THROW 50013, 'Test 13: i controlli non hanno rilevato la riga mancante', 1;
+IF @failed = 0 THROW 50014, 'Test 14: i controlli non hanno rilevato la riga mancante', 1;
 UPDATE [$(SourceDb)].Sales.InvoiceLines SET LastEditedWhen = SYSDATETIME() WHERE InvoiceLineID = @line;
 EXEC etl.usp_Load_All @LookbackMinutes = 0;
 INSERT @r EXEC etl.usp_Check_Quality;
-PRINT 'OK 13 - controlli di qualità efficaci';
+PRINT 'OK 14 - controlli di qualità efficaci';
 
 PRINT 'Tutte le prove superate';
 GO

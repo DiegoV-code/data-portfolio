@@ -20,6 +20,10 @@ BEGIN
     UNION ALL SELECT N'Quantità ordinata', (SELECT ISNULL(SUM(CAST(Quantity AS bigint)), 0) FROM src.OrderLines), (SELECT ISNULL(SUM(CAST(Quantity AS bigint)), 0) FROM dw.FT_Orders)
     UNION ALL SELECT N'Quantità prelevata', (SELECT ISNULL(SUM(CAST(PickedQuantity AS bigint)), 0) FROM src.OrderLines), (SELECT ISNULL(SUM(CAST(PickedQuantity AS bigint)), 0) FROM dw.FT_Orders)
     UNION ALL SELECT N'Righe prelevate oltre l''ordinato', 0, (SELECT COUNT(*) FROM dw.FT_Orders WHERE PickedQuantity > Quantity)
+    UNION ALL SELECT N'Ordini residui di backorder',
+        (SELECT COUNT(DISTINCT p.BackorderOrderID) FROM src.Orders AS p
+          WHERE EXISTS (SELECT 1 FROM src.OrderLines AS l WHERE l.OrderID = p.BackorderOrderID)),
+        (SELECT COUNT(DISTINCT OrderID) FROM dw.FT_Orders WHERE IsBackorderResidual = 1)
     UNION ALL SELECT N'Vendite con dimensione non trovata', 0, (SELECT COUNT(*) FROM dw.FT_Sales WHERE CustomerKey = -1 OR ProductKey = -1 OR SalespersonKey = -1)
     UNION ALL SELECT N'Ordini con dimensione non trovata', 0, (SELECT COUNT(*) FROM dw.FT_Orders WHERE CustomerKey = -1 OR ProductKey = -1 OR SalespersonKey = -1)
     UNION ALL SELECT N'Clienti senza versione corrente', 0,

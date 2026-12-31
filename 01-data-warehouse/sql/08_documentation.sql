@@ -64,6 +64,7 @@ INSERT #d VALUES
  (N'dw.FT_Orders', N'SalespersonKey', N'Venditore dell''ordine.'), (N'dw.FT_Orders', N'Quantity', N'Pezzi ordinati.'),
  (N'dw.FT_Orders', N'PickedQuantity', N'Pezzi prelevati dal magazzino.'), (N'dw.FT_Orders', N'UnitPrice', N'Prezzo unitario.'),
  (N'dw.FT_Orders', N'HasBackorder', N'L''ordine non è stato evaso per intero: il residuo è passato a un nuovo ordine (BackorderOrderID).'),
+ (N'dw.FT_Orders', N'IsBackorderResidual', N'L''ordine è il residuo di un ordine precedente non evaso per intero.'),
  (N'dw.FT_Orders', N'LoadId', N'Caricamento che ha scritto la riga.'),
 
  (N'dw.SecurityUserTerritory', NULL, N'Territori visibili a ciascun utente (sicurezza dinamica del modello Tabular).'),
@@ -93,6 +94,7 @@ INSERT #d VALUES
  (N'rpt.Orders', N'IsOnTime', N'1 se consegnata entro la data prevista. Vale 0 anche se non consegnata: si legge insieme a IsDelivered.'),
  (N'rpt.Orders', N'DaysToDelivery', N'Giorni tra ordine e consegna confermata; vuoto se non consegnata.'),
  (N'rpt.Orders', N'DaysLate', N'Giorni tra consegna prevista e confermata (negativo se in anticipo); vuoto se non consegnata.'),
+ (N'rpt.Orders', N'IsBackorderResidual', N'1 se l''ordine spedisce ciò che mancava a un ordine precedente.'),
  (N'rpt.Orders', N'FulfilmentStatus', N'Non evasa, Con backorder o Completa.'),
  (N'rpt.Orders', N'DeliveryStatus', N'In orario, In ritardo o Non consegnata.'),
  (N'rpt.Orders', N'DelayBand', N'Fascia di ritardo sulla data prevista.'),

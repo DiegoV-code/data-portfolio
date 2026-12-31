@@ -268,12 +268,16 @@ BEGIN
         -- La riga d'ordine si ricarica anche se cambiano la testata o la fattura (spedizione, consegna).
         TRUNCATE TABLE stg.Orders;
         INSERT stg.Orders (OrderLineID, OrderID, OrderDate, ExpectedDeliveryDate, PickingDate, InvoiceDate, DeliveryDate,
-                           CustomerID, SalespersonID, StockItemID, Quantity, PickedQuantity, UnitPrice, HasBackorder)
+                           CustomerID, SalespersonID, StockItemID, Quantity, PickedQuantity, UnitPrice, HasBackorder,
+                           IsBackorderResidual)
         SELECT l.OrderLineID, o.OrderID, o.OrderDate, o.ExpectedDeliveryDate, CAST(o.PickingCompletedWhen AS date),
                i.InvoiceDate, CAST(i.ConfirmedDeliveryTime AS date), o.CustomerID, o.SalespersonPersonID,
-               l.StockItemID, l.Quantity, l.PickedQuantity, l.UnitPrice, IIF(o.BackorderOrderID IS NULL, 0, 1)
+               l.StockItemID, l.Quantity, l.PickedQuantity, l.UnitPrice, IIF(o.BackorderOrderID IS NULL, 0, 1),
+               IIF(r.OrderID IS NULL, 0, 1)
         FROM src.OrderLines AS l
         JOIN src.Orders AS o ON o.OrderID = l.OrderID
+        LEFT JOIN (SELECT DISTINCT BackorderOrderID AS OrderID FROM src.Orders
+                   WHERE BackorderOrderID IS NOT NULL) AS r ON r.OrderID = o.OrderID
         OUTER APPLY (SELECT TOP (1) x.InvoiceDate, x.ConfirmedDeliveryTime, x.LastEditedWhen
                      FROM src.Invoices AS x WHERE x.OrderID = o.OrderID ORDER BY x.InvoiceID DESC) AS i
         WHERE (l.LastEditedWhen > @since AND l.LastEditedWhen <= @To)
@@ -297,7 +301,7 @@ BEGIN
 
         INSERT dw.FT_Orders (OrderLineID, OrderID, OrderDateKey, ExpectedDeliveryDateKey, PickingDateKey, InvoiceDateKey,
                              DeliveryDateKey, CustomerKey, ProductKey, SalespersonKey, Quantity, PickedQuantity,
-                             UnitPrice, HasBackorder, LoadId)
+                             UnitPrice, HasBackorder, IsBackorderResidual, LoadId)
         SELECT s.OrderLineID, s.OrderID,
                YEAR(s.OrderDate) * 10000 + MONTH(s.OrderDate) * 100 + DAY(s.OrderDate),
                YEAR(s.ExpectedDeliveryDate) * 10000 + MONTH(s.ExpectedDeliveryDate) * 100 + DAY(s.ExpectedDeliveryDate),
@@ -305,12 +309,20 @@ BEGIN
                YEAR(s.InvoiceDate) * 10000 + MONTH(s.InvoiceDate) * 100 + DAY(s.InvoiceDate),
                YEAR(s.DeliveryDate) * 10000 + MONTH(s.DeliveryDate) * 100 + DAY(s.DeliveryDate),
                ISNULL(c.CustomerKey, -1), ISNULL(p.ProductKey, -1), ISNULL(v.SalespersonKey, -1),
-               s.Quantity, s.PickedQuantity, s.UnitPrice, s.HasBackorder, @LoadId
+               s.Quantity, s.PickedQuantity, s.UnitPrice, s.HasBackorder, s.IsBackorderResidual, @LoadId
         FROM stg.Orders AS s
         LEFT JOIN dw.DT_Customer AS c ON c.CustomerID = s.CustomerID AND s.OrderDate BETWEEN c.ValidFrom AND c.ValidTo
         LEFT JOIN dw.DT_Product AS p ON p.StockItemID = s.StockItemID
         LEFT JOIN dw.DT_Salesperson AS v ON v.PersonID = s.SalespersonID;
         SET @inserted = @@ROWCOUNT - @updated;
+
+        -- Il legame con il residuo è scritto sull'ordine precedente: il residuo va riallineato anche
+        -- quando le sue righe non sono cambiate. Dopo un caricamento completo non tocca nessuna riga.
+        UPDATE f SET IsBackorderResidual = IIF(r.OrderID IS NULL, 0, 1), LoadId = @LoadId
+        FROM dw.FT_Orders AS f
+        LEFT JOIN (SELECT DISTINCT BackorderOrderID AS OrderID FROM src.Orders
+                   WHERE BackorderOrderID IS NOT NULL) AS r ON r.OrderID = f.OrderID
+        WHERE f.IsBackorderResidual <> IIF(r.OrderID IS NULL, 0, 1);
 
         UPDATE etl.Watermark SET LastLoaded = @To, LoadId = @LoadId WHERE TableName = N'FT_Orders';
         COMMIT;

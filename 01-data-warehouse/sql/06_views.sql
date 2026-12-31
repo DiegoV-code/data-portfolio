@@ -30,6 +30,7 @@ CREATE OR ALTER VIEW rpt.Orders AS
 SELECT f.OrderLineID, f.OrderID, f.OrderDateKey, f.ExpectedDeliveryDateKey, f.PickingDateKey, f.InvoiceDateKey,
        f.DeliveryDateKey, f.CustomerKey, f.ProductKey, f.SalespersonKey, f.Quantity, f.PickedQuantity, f.UnitPrice,
        CAST(f.HasBackorder AS int)                  AS HasBackorder,
+       CAST(f.IsBackorderResidual AS int)           AS IsBackorderResidual,
        IIF(f.InvoiceDateKey IS NULL, 0, 1)          AS IsInvoiced,
        IIF(f.DeliveryDateKey IS NULL, 0, 1)         AS IsDelivered,
        IIF(f.DeliveryDateKey <= f.ExpectedDeliveryDateKey, 1, 0) AS IsOnTime,   -- 0 anche se non consegnata

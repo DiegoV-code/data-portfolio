@@ -17,7 +17,7 @@ flowchart LR
 | # | Progetto | Cosa mostra | Stato |
 |---|---|---|---|
 | 1 | [Data warehouse](01-data-warehouse/) | Modellazione a stella, SCD 2, ETL incrementale, controlli di qualità, prove automatiche in CI, documentazione generata | completato |
-| 2 | [Tabular e Power BI](02-tabular-powerbi/) | 79 misure DAX, gruppo di calcolo, sicurezza dinamica, verifiche DAX contro SQL, report in PBIP | completato |
+| 2 | [Tabular e Power BI](02-tabular-powerbi/) | 79 misure DAX, gruppo di calcolo, sicurezza dinamica, verifiche DAX contro SQL, report in PBIP in italiano e in inglese | completato |
 | 3 | [Automazioni n8n](03-automazioni-n8n/) | KPI via mail, avvisi scorte, import ordini da Excel | da fare |
 | 4 | [AI](04-ai-mcp/) | Server MCP in Python, skill, plugin | da fare |
 

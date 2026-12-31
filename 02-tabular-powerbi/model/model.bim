@@ -102,6 +102,22 @@
             "sortByColumn": "NumeroMese"
           },
           {
+            "type": "calculated",
+            "name": "Mese breve (EN)",
+            "dataType": "string",
+            "expression": "FORMAT ( [Data], \"mmm\", \"en-US\" )",
+            "summarizeBy": "none",
+            "description": "Mese di tre lettere in inglese, per il report WWI_Sales",
+            "sortByColumn": "NumeroMese",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"UNNECESSARY_COLUMNS\"]}"
+              }
+            ]
+          },
+          {
             "name": "AnnoMese",
             "dataType": "string",
             "sourceColumn": "YearMonth",
@@ -237,6 +253,22 @@
             "sourceColumn": "BuyingGroupName",
             "summarizeBy": "none",
             "description": "Gruppo di rivenditori, o Nessuno"
+          },
+          {
+            "type": "calculated",
+            "name": "Gruppo d'acquisto (EN)",
+            "dataType": "string",
+            "expression": "SWITCH ( [Gruppo d'acquisto], \"Nessuno\", \"None\", \"N/D\", \"N/A\", [Gruppo d'acquisto] )",
+            "summarizeBy": "none",
+            "description": "Gruppo di rivenditori in inglese, per il report WWI_Sales",
+            "isHidden": true,
+            "isAvailableInMdx": false,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"UNNECESSARY_COLUMNS\"]}"
+              }
+            ]
           },
           {
             "name": "Città",
@@ -1248,6 +1280,22 @@
             "summarizeBy": "none",
             "description": "Giorni oltre la data prevista",
             "sortByColumn": "OrdineFascia"
+          },
+          {
+            "type": "calculated",
+            "name": "Fascia di ritardo (EN)",
+            "dataType": "string",
+            "expression": "SWITCH ( [OrdineFascia], 0, \"On time\", 1, \"1-3 days\", 2, \"4-7 days\", 3, \"Over 7 days\", \"Not delivered\" )",
+            "summarizeBy": "none",
+            "description": "Giorni oltre la data prevista, in inglese, per il report WWI_Sales",
+            "sortByColumn": "OrdineFascia",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"UNNECESSARY_COLUMNS\"]}"
+              }
+            ]
           },
           {
             "name": "OrdineFascia",

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "Vendite",
+      "measures": [
+        {
+          "name": "Selected customer",
+          "dataType": "Text",
+          "expression": "SELECTEDVALUE ( Cliente[Cliente], \"Pick a customer on the Customers page\" )",
+          "hidden": true
+        },
+        {
+          "name": "Data as of",
+          "dataType": "Text",
+          "expression": "VAR k = CALCULATE ( MAX ( Vendite[ChiaveData] ), REMOVEFILTERS () )\nRETURN\n    \"Data as of \"\n        & FORMAT ( DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) ), \"d mmmm yyyy\", \"en-US\" )",
+          "hidden": true
+        },
+        {
+          "name": "Revenue label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione % anno precedente]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\", \"en-US\" ) & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Vendite",
+                "name": "Variazione % anno precedente"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Margin label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione % margine]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\", \"en-US\" ) & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Vendite",
+                "name": "Variazione % margine"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Margin % label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione margine % (punti)]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\", \"en-US\" ) & \" pp\" & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Vendite",
+                "name": "Variazione margine % (punti)"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Average invoice label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione % valore medio fattura]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\", \"en-US\" ) & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Vendite",
+                "name": "Variazione % valore medio fattura"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Customers label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione % clienti attivi]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\", \"en-US\" ) & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Vendite",
+                "name": "Variazione % clienti attivi"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ordini",
+      "measures": [
+        {
+          "name": "Orders label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione % ordini]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\", \"en-US\" ) & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Ordini",
+                "name": "Variazione % ordini"
+              }
+            ]
+          }
+        },
+        {
+          "name": "On-time label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione puntualità (punti)]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\", \"en-US\" ) & \" pp\" & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Ordini",
+                "name": "Variazione puntualità (punti)"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Fulfilment label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione evasione (punti)]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\", \"en-US\" ) & \" pp\" & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Ordini",
+                "name": "Variazione evasione (punti)"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Backorder label",
+          "dataType": "Text",
+          "expression": "VAR v = [Variazione backorder (punti)]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"Pick a year to compare\",\n        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\", \"en-US\" ) & \" pp\" & \" vs previous year\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Ordini",
+                "name": "Variazione backorder (punti)"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Late orders note",
+          "dataType": "Text",
+          "expression": "VAR v = [% ritardi da backorder]\nRETURN\n    IF (\n        ISBLANK ( v ),\n        \"No late orders in the period\",\n        FORMAT ( v, \"0.0%\", \"en-US\" ) & \" come from a backorder\"\n    )",
+          "hidden": true,
+          "references": {
+            "measures": [
+              {
+                "entity": "Ordini",
+                "name": "% ritardi da backorder"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

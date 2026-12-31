@@ -52,6 +52,18 @@ Scelte di lettura:
 
 ![Pagina di drill-through con i risultati di un singolo cliente](img/6-dettaglio.png)
 
+### In inglese
+
+`report/WWI_Sales.pbip` è lo stesso report in inglese, collegato allo stesso modello.
+
+![Pagina di sintesi del report in inglese, con gli stessi numeri](img/en/1-summary.png)
+
+Non è una copia fatta a mano: `python tools/report_en.py` lo genera da quello italiano. Lo script traduce titoli,
+intestazioni e testi alternativi, trasforma in misure del report le etichette calcolate («▲ 8.1% vs previous year»)
+e si ferma se trova un testo senza traduzione, così le due versioni restano allineate. Mesi, gruppi d'acquisto e
+fasce di ritardo hanno nel modello una colonna in inglese. I separatori dei numeri seguono il formato di Windows di
+chi apre il report, unità e totali la lingua di Power BI.
+
 ### Cosa dicono i dati (2015)
 
 - Fatturato netto di 54,0 milioni di dollari, +8,1% sul 2014, con un margine del 49,9%.
@@ -98,7 +110,7 @@ SSMS 22 (per le librerie usate dagli script) e Power BI Desktop.
 ./scripts/04_aggiorna.ps1   # ricarica i dati in un'unica transazione
 ```
 
-Poi aprire `report/WWI_Vendite.pbip`.
+Poi aprire `report/WWI_Vendite.pbip`, oppure `report/WWI_Sales.pbip` per la versione inglese.
 
 ## Verifiche
 

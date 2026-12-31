@@ -37,11 +37,10 @@ FLAGS = {
 
 PORTRAIT = "(max-width: 47.99rem) and (orientation: portrait)"      # la stessa condizione è in style.css e site.js
 
-PAGES = ["1-sintesi", "2-prodotti", "3-clienti", "4-venditori", "5-consegne", "6-dettaglio"]
-
 T = {
 "it": {
     "path": "", "other": "en", "other_label": "English", "locale": "it_IT", "thousands": ".",
+    "shots": ["1-sintesi", "2-prodotti", "3-clienti", "4-venditori", "5-consegne", "6-dettaglio"], "phone": "telefono",
     "title": "Diego Vianello, data analyst a Venezia",
     "description": "Costruisco report in Power BI e in Excel, metto in ordine database SQL e automatizzo il lavoro ripetitivo. "
                    "Qui c'è un progetto completo, dal database al report.",
@@ -95,7 +94,7 @@ T = {
     "under_text": "Un report vale quanto i dati che ha sotto. Per questo la parte più grande del lavoro non si vede.",
     "under": [("SQL Server", "Un data warehouse a stella con caricamento incrementale, 16 controlli di qualità e 15 prove automatiche."),
               ("Analysis Services", "Un modello con 79 misure DAX e accessi per territorio. 46 risultati confrontati uno a uno con il database."),
-              ("Power BI", "Sei pagine salvate come codice e versionate su Git, insieme a tutto il resto.")],
+              ("Power BI", "Sei pagine, in italiano e in inglese, salvate come codice e versionate su Git insieme a tutto il resto.")],
     "code": "Leggi il codice su GitHub",
     "do_title": "Cosa posso fare per te",
     "do": [("Un report che si capisce subito",
@@ -138,6 +137,7 @@ T = {
 },
 "en": {
     "path": "en/", "other": "it", "other_label": "Italiano", "locale": "en_US", "thousands": ",",
+    "shots": ["1-summary", "2-products", "3-customers", "4-salespeople", "5-deliveries", "6-customer-detail"], "phone": "phone",
     "title": "Diego Vianello, data analyst in Venice, Italy",
     "description": "I build reports in Power BI and Excel, tidy up SQL databases and automate repetitive work. "
                    "See a complete project, from database to report.",
@@ -166,8 +166,7 @@ T = {
                "Now every dot is one late order. In 1,285 cases out of 1,288 the goods were missing from the warehouse on "
                "the first shipment. The courier isn't the problem, so now you know what to fix.")],
     "report_title": "Six questions, six answers",
-    "report_text": "The finished work is a Power BI report: each page answers a question a business really asks. "
-                   "The screens are in Italian.",
+    "report_text": "The finished work is a Power BI report: each page answers a question a business really asks.",
     "report_label": "Report pages",
     "zoom": "Enlarge", "close": "Close",
     "report": [("How are we doing?",
@@ -192,7 +191,7 @@ T = {
     "under_text": "A report is only as good as the data below it. That's why most of the work is out of sight.",
     "under": [("SQL Server", "A star-schema data warehouse with incremental loads, 16 quality checks and 15 automated tests."),
               ("Analysis Services", "A model with 79 DAX measures and access by territory. 46 results checked one by one against the database."),
-              ("Power BI", "Six pages saved as code and versioned in Git, together with everything else.")],
+              ("Power BI", "Six pages, in Italian and English, saved as code and versioned in Git with everything else.")],
     "code": "Read the code on GitHub",
     "do_title": "What I can do for you",
     "do": [("A report people get at a glance",
@@ -301,11 +300,11 @@ def page(lang):
     panels = "".join(
         f'<div class="panel{" on" if i == 0 else ""}" role="tabpanel" id="page-{i}" aria-labelledby="tab-{i}">'
         f'<h3>{q}</h3><p class="answer">{a}</p>'
-        f'<a class="shot" href="{root}img/{PAGES[i]}.webp"><picture>'
-        f'<source media="{PORTRAIT}" srcset="{root}img/{PAGES[i]}-telefono.webp" width="1200" height="1320">'
-        f'<img src="{root}img/{PAGES[i]}.webp" width="2560" height="1440" loading="lazy" decoding="async" alt="{escape(alt)}"></picture>'
+        f'<a class="shot" href="img/{shot}.webp"><picture>'
+        f'<source media="{PORTRAIT}" srcset="img/{shot}-{t["phone"]}.webp" width="1200" height="1320">'
+        f'<img src="img/{shot}.webp" width="2560" height="1440" loading="lazy" decoding="async" alt="{escape(alt)}"></picture>'
         f'<span>{t["zoom"]}</span></a></div>'
-        for i, (q, a, alt) in enumerate(t["report"]))
+        for i, (shot, (q, a, alt)) in enumerate(zip(t["shots"], t["report"])))
     under = "".join(f"<div><dt>{h}</dt><dd>{d}</dd></div>" for h, d in t["under"])
     offers = "".join(f"<li>{g}<h3>{h}</h3><p>{d}</p></li>" for g, (h, d) in zip(offer_glyphs(), t["do"]))
     facts = "".join(f"<div><dt>{h}</dt><dd>{d}</dd></div>" for h, d in t["facts"])
@@ -409,15 +408,15 @@ def build():
     extra = {f.name for f in (DOCS / "assets").iterdir()} - {f.name for f in (HERE / "assets").iterdir()}
     if extra:
         print("in docs/assets ma non più in site/assets:", ", ".join(sorted(extra)))
-    (DOCS / "img").mkdir(exist_ok=True)
-    pairs = [(SHOTS / f"{name}.png", f"{name}.webp") for name in PAGES] + [(PHONE / f"{name}.png", f"{name}-telefono.webp") for name in PAGES]
-    for source, name in pairs:
-        target = DOCS / "img" / name
-        if not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
-            Image.open(source).convert("RGB").save(target, lossless=True, method=6)
     for lang, t in T.items():
-        (DOCS / t["path"]).mkdir(exist_ok=True)
-        (DOCS / t["path"] / "index.html").write_text(page(lang), encoding="utf-8", newline="\n")
+        place = DOCS / t["path"]
+        (place / "img").mkdir(parents=True, exist_ok=True)
+        for shot in t["shots"]:
+            for source, target in ((SHOTS / t["path"] / f"{shot}.png", place / "img" / f"{shot}.webp"),
+                                   (PHONE / t["path"] / f"{shot}.png", place / "img" / f"{shot}-{t['phone']}.webp")):
+                if not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
+                    Image.open(source).convert("RGB").save(target, lossless=True, method=6)
+        (place / "index.html").write_text(page(lang), encoding="utf-8", newline="\n")
     (DOCS / ".nojekyll").touch()          # GitHub Pages serve i file così come sono
     print("sito generato in", DOCS)
 

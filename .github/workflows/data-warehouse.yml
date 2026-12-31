@@ -25,16 +25,7 @@ jobs:
             https://github.com/Microsoft/sql-server-samples/releases/download/wide-world-importers-v1.0/WideWorldImporters-Full.bak
           chmod -R a+rX "$RUNNER_TEMP/backup"
 
-      - name: Avvia SQL Server
-        run: |
-          password="Ci-$(openssl rand -hex 12)-Aa1"      # vale solo per questo container
-          echo "::add-mask::$password"
-          echo "SQLCMDPASSWORD=$password" >> "$GITHUB_ENV"
-          docker run -d --name sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_PID=Developer \
-            -e "MSSQL_SA_PASSWORD=$password" -v "$RUNNER_TEMP/backup:/var/backups/wwi" \
-            mcr.microsoft.com/mssql/server:2025-latest
-
-      - name: Prepara sqlcmd e aspetta il server
+      - name: Prepara sqlcmd
         run: |
           if [ ! -x /opt/mssql-tools18/bin/sqlcmd ]; then
             . /etc/os-release
@@ -43,11 +34,28 @@ jobs:
             sudo apt-get update -q && sudo ACCEPT_EULA=Y apt-get install -y -q mssql-tools18
           fi
           echo /opt/mssql-tools18/bin >> "$GITHUB_PATH"
-          for i in $(seq 1 60); do
-            /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -l 2 -Q "SELECT 1" > /dev/null 2>&1 && exit 0
-            sleep 3
+
+      # Sui runner di GitHub sqlservr a volte va in crash all'avvio: si riparte da un container nuovo.
+      - name: Avvia SQL Server
+        run: |
+          password="Ci-$(openssl rand -hex 12)-Aa1"      # vale solo per questo container
+          echo "::add-mask::$password"
+          echo "SQLCMDPASSWORD=$password" >> "$GITHUB_ENV"
+          export SQLCMDPASSWORD="$password"
+          for attempt in 1 2 3; do
+            docker rm -f sql > /dev/null 2>&1 || true
+            docker run -d --name sql -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_PID=Developer \
+              -e "MSSQL_SA_PASSWORD=$password" -v "$RUNNER_TEMP/backup:/var/backups/wwi" \
+              mcr.microsoft.com/mssql/server:2025-latest
+            for i in $(seq 1 40); do
+              /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -l 2 -Q "SELECT 1" > /dev/null 2>&1 && exit 0
+              [ "$(docker inspect -f '{{.State.Running}}' sql)" = "true" ] || break
+              sleep 3
+            done
+            echo "::warning::SQL Server non è partito al tentativo $attempt"
+            docker logs --tail 20 sql
           done
-          docker logs sql; exit 1
+          exit 1
 
       - name: Prove di integrazione
         shell: pwsh

@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "dettaglio_v03",
   "position": {
-    "x": 54,
-    "y": 14,
+    "x": 40,
+    "y": 19,
     "z": 3000,
     "width": 290,
     "height": 54,

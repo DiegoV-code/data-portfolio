@@ -21,6 +21,8 @@ flowchart LR
 | 3 | [Automazioni n8n](03-automazioni-n8n/) | KPI via mail, avvisi scorte, import ordini da Excel | da fare |
 | 4 | [AI](04-ai-mcp/) | Server MCP in Python, skill, plugin | da fare |
 
+[![Report Power BI, pagina di sintesi](02-tabular-powerbi/img/1-sintesi.png)](02-tabular-powerbi/)
+
 ## Come si verifica quello che c'è scritto
 
 Ogni numero è controllabile con uno script del repository:

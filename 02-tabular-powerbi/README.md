@@ -3,6 +3,8 @@
 Modello Analysis Services Tabular sulle viste `rpt` del [data warehouse](../01-data-warehouse/) e report Power BI
 in connessione dinamica, salvato come progetto PBIP (testo, quindi leggibile nelle differenze di Git).
 
+![Pagina di sintesi del report: indicatori con il confronto sull'anno precedente, andamento mensile, categorie e territori](img/1-sintesi.png)
+
 | | |
 |---|---|
 | Dati | 2 tabelle dei fatti, 4 dimensioni, 10 relazioni |
@@ -29,6 +31,26 @@ Scelte di lettura:
 - ogni scheda mostra il confronto con l'anno precedente, con freccia, segno e colore;
 - verde e rosso vogliono dire solo «meglio» e «peggio» (per il backorder, un aumento è rosso);
 - i filtri anno e territorio valgono su tutte le pagine; senza un anno scelto, le schede lo dicono.
+
+### Prodotti
+
+![Pagina Prodotti: primi 15 prodotti e curva di Pareto con le classi ABC](img/2-prodotti.png)
+
+### Clienti
+
+![Pagina Clienti: fatturato e margine per cliente, primi 10 clienti e gruppi d'acquisto](img/3-clienti.png)
+
+### Venditori
+
+![Pagina Venditori: fatturato e variazione sull'anno precedente per venditore](img/4-venditori.png)
+
+### Consegne
+
+![Pagina Consegne: puntualità per mese, giorni di ritardo e consegne per territorio](img/5-consegne.png)
+
+### Dettaglio cliente
+
+![Pagina di drill-through con i risultati di un singolo cliente](img/6-dettaglio.png)
 
 ### Cosa dicono i dati (2015)
 

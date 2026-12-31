@@ -130,7 +130,8 @@
       const pitch = (across + MONTH_GAP) * unit, w = pitch * 12 - MONTH_GAP * unit, h = Math.ceil(tallest / across) * unit;
       const left = area.x + (area.w - w) / 2, base = area.y + (area.h - 30 + h) / 2;
       chart = { left, base, pitch, unit, across, w, h, top: base - h };
-      caption(1, left, base + 42, w); caption(2, left, base + 42, w);
+      const room = area.x + area.w - left;
+      caption(1, left, base + 42, room); caption(2, left, base + 42, room);
 
       const out = blank();
       dots.forEach((d, i) => {
@@ -146,7 +147,7 @@
       const fit = ([c, r]) => Math.min(area.w / c, (area.h - 10) / r);
       const [cols, rows] = shapes.reduce((a, b) => fit(b) > fit(a) ? b : a), unit = fit([cols, rows]);
       const left = area.x + (area.w - cols * unit) / 2, top = area.y + (area.h - 10 - rows * unit) / 2;
-      caption(3, left, top + rows * unit + 14, cols * unit);
+      caption(3, left, top + rows * unit + 14, area.x + area.w - left);
 
       const out = blank();
       let j = 0;
@@ -272,7 +273,11 @@
       tip.classList.add("on");
     }
 
+    let leaving = 0;
     function point(event) {
+      if (event.pointerType === "touch" && event.type !== "click") return;      // un dito che scorre non chiede numeri
+      clearTimeout(leaving);
+      if (event.pointerType === "touch") leaving = setTimeout(() => hover(-1), 2600);
       const box = stage.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
       pointer.x = x; pointer.y = y; pointer.want = event.pointerType === "mouse" ? 1 : 0;
       if (scene !== 1 && scene !== 2) return;
@@ -280,8 +285,8 @@
       hover(i >= 0 && i < 12 && y > chart.top - 30 && y < chart.base + 34 ? i : -1);
     }
     section.addEventListener("pointermove", point);
-    section.addEventListener("pointerdown", point);
-    section.addEventListener("pointerleave", () => { pointer.want = 0; hover(-1); });
+    section.addEventListener("click", point);
+    section.addEventListener("pointerleave", event => { if (event.pointerType !== "touch") { pointer.want = 0; hover(-1); } });
 
     /* Avvio: i punti esplodono dal centro della nuvola, poi segue lo scorrimento */
 
@@ -328,10 +333,27 @@
     ScrollTrigger.create({ start: 0, end: "max", onUpdate: update, onRefresh: update });
   }
 
+  function menu() {
+    const top = $(".top"), button = $(".burger"), nav = $("#menu"), rest = $$("main, .end");
+    const toggle = open => {
+      top.classList.toggle("open", open);
+      button.setAttribute("aria-expanded", open);
+      document.documentElement.classList.toggle("still", open);
+      rest.forEach(el => { el.inert = open; });
+    };
+    button.addEventListener("click", () => toggle(!top.classList.contains("open")));
+    nav.addEventListener("click", event => { if (event.target.closest("a")) toggle(false); });
+    addEventListener("keydown", event => {
+      if (event.key === "Escape" && top.classList.contains("open")) { toggle(false); button.focus(); }
+    });
+    matchMedia("(min-width: 48rem)").addEventListener("change", () => toggle(false));
+  }
+
   /* ---------- Report: una domanda per pagina ---------- */
 
   function report() {
     const list = $(".tabs"), tabs = $$("[role=tab]", list), panels = $$(".panel"), dialog = $(".zoom");
+    const strip = $(".panels"), phone = matchMedia("(max-width: 47.99rem) and (orientation: portrait)");
     const pill = document.createElement("span");
     pill.className = "pill"; pill.setAttribute("aria-hidden", "true");
     list.prepend(pill);
@@ -342,14 +364,31 @@
       gsap.to(pill, { x: t.offsetLeft, y: t.offsetTop, width: t.offsetWidth, height: t.offsetHeight, duration: calm ? 0 : duration, ease: "power3.inOut" });
     };
 
-    function open(i) {
-      if (i === current) return;
-      if (running) running.progress(1);
-      const side = i > current ? 1 : -1, old = panels[current], next = panels[i];
+    function select(i) {
       tabs[current].setAttribute("aria-selected", "false"); tabs[current].tabIndex = -1;
       tabs[i].setAttribute("aria-selected", "true"); tabs[i].tabIndex = 0;
       current = i;
       mark(.45);
+    }
+
+    // Sul telefono le pagine sono affiancate e si sfogliano con il dito: qui basta scorrere fino a quella giusta
+    const place = i => panels[i].offsetLeft - panels[0].offsetLeft;
+    const slide = (i, smooth) => strip.scrollTo({ left: place(i), behavior: smooth && !calm ? "smooth" : "instant" });
+    strip.addEventListener("scroll", () => {
+      if (!phone.matches) return;
+      const i = Math.max(0, Math.min(tabs.length - 1, Math.round(strip.scrollLeft / place(1))));
+      if (i === current) return;
+      panels[current].classList.remove("on"); panels[i].classList.add("on");
+      select(i);
+    }, { passive: true });
+    phone.addEventListener("change", () => { if (running) running.progress(1); if (phone.matches) slide(current); });
+
+    function open(i) {
+      if (i === current) return;
+      if (phone.matches) return slide(i, true);
+      if (running) running.progress(1);
+      const side = i > current ? 1 : -1, old = panels[current], next = panels[i];
+      select(i);
       list.scrollTo({ left: tabs[i].offsetLeft - (list.clientWidth - tabs[i].offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
       next.classList.add("on");
       const finish = () => { old.classList.remove("on"); gsap.set([old, next, ...$$(".answer, .shot", old), ...$$(".answer, .shot", next)], { clearProps: "all" }); running = null; };
@@ -385,7 +424,7 @@
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
       small = $("img", link);
-      swap(() => { large.src = small.currentSrc || small.src; large.alt = small.alt; dialog.setAttribute("aria-label", small.alt); dialog.showModal(); }, small, large);
+      swap(() => { large.src = link.href; large.alt = small.alt; dialog.setAttribute("aria-label", small.alt); dialog.showModal(); }, small, large);
     }));
     const close = () => swap(() => dialog.close(), large, small);
     $("button", dialog).addEventListener("click", close);
@@ -412,6 +451,7 @@
 
   const start = story();
   header();
+  menu();
   report();
   details();
   window.siteReady = true;

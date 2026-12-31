@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DOCS = ROOT / "docs"
 SHOTS = ROOT / "02-tabular-powerbi" / "img"
+PHONE = HERE / "report-telefono"            # le stesse schede del report rimesse in colonna, per gli schermi stretti
 
 BASE = "https://diegov-code.github.io/data-portfolio/"
 MAIL = "vianello.diego99@gmail.com"
@@ -33,6 +34,8 @@ FLAGS = {
           '<path stroke="#c8102e" stroke-width="2.4" d="m0 0 30 30M30 0 0 30"/><path stroke="#fff" stroke-width="10" d="M15 0v30M0 15h30"/>'
           '<path stroke="#c8102e" stroke-width="6" d="M15 0v30M0 15h30"/>',
 }
+
+PORTRAIT = "(max-width: 47.99rem) and (orientation: portrait)"      # la stessa condizione è in style.css e site.js
 
 PAGES = ["1-sintesi", "2-prodotti", "3-clienti", "4-venditori", "5-consegne", "6-dettaglio"]
 
@@ -287,6 +290,7 @@ def page(lang):
     swap = f'{root}{other["path"]}index.html'
 
     nav = "".join(f'<a href="#{i}">{n}</a>' for i, n in t["nav"])
+    burger = "".join(f'<circle cx="{x}" cy="{y}" r="2.7"/>' for y in (4, 12, 20) for x in (4, 12, 20))
     keys = "".join('<p class="key">' + (k if isinstance(k, str) else "".join(f'<span><i class="{c}"></i>{v}</span>' for c, v in k))
                    + "</p>" for k in t["keys"])
     steps = "".join(f'<article class="scene step"><div class="copy"><h2>{h}</h2><p>{p}</p></div></article>' for h, p in t["steps"])
@@ -295,8 +299,10 @@ def page(lang):
     panels = "".join(
         f'<div class="panel{" on" if i == 0 else ""}" role="tabpanel" id="page-{i}" aria-labelledby="tab-{i}">'
         f'<h3>{q}</h3><p class="answer">{a}</p>'
-        f'<a class="shot" href="{root}img/{PAGES[i]}.webp"><img src="{root}img/{PAGES[i]}.webp" width="2560" height="1440" '
-        f'loading="lazy" decoding="async" alt="{escape(alt)}"><span>{t["zoom"]}</span></a></div>'
+        f'<a class="shot" href="{root}img/{PAGES[i]}.webp"><picture>'
+        f'<source media="{PORTRAIT}" srcset="{root}img/{PAGES[i]}-telefono.webp" width="1200" height="1320">'
+        f'<img src="{root}img/{PAGES[i]}.webp" width="2560" height="1440" loading="lazy" decoding="async" alt="{escape(alt)}"></picture>'
+        f'<span>{t["zoom"]}</span></a></div>'
         for i, (q, a, alt) in enumerate(t["report"]))
     under = "".join(f"<div><dt>{h}</dt><dd>{d}</dd></div>" for h, d in t["under"])
     offers = "".join(f"<li>{g}<h3>{h}</h3><p>{d}</p></li>" for g, (h, d) in zip(offer_glyphs(), t["do"]))
@@ -312,7 +318,7 @@ def page(lang):
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{t["title"]}</title>
 <meta name="description" content="{t["description"]}">
 <link rel="canonical" href="{BASE}{t["path"]}">
@@ -341,8 +347,9 @@ def page(lang):
 <a class="skip" href="#{project}">{t["skip"]}</a>
 <header class="top">
 <a class="brand" href="#top"><img src="{root}assets/diego.webp" width="342" height="342" alt="">Diego Vianello</a>
-<nav aria-label="{t["nav_label"]}">{nav}<a class="write" href="#contact">{t["write"]}</a></nav>
-<a class="lang" href="{swap}" hreflang="{t["other"]}" lang="{t["other"]}"><svg viewBox="0 0 30 30" aria-hidden="true">{FLAGS[t["other"]]}</svg>{t["other_label"]}</a>
+<nav id="menu" aria-label="{t["nav_label"]}">{nav}<a href="#contact">{t["write"]}</a></nav>
+<a class="lang" href="{swap}" hreflang="{t["other"]}" lang="{t["other"]}"><svg viewBox="0 0 30 30" aria-hidden="true">{FLAGS[t["other"]]}</svg><span>{t["other_label"]}</span></a>
+<button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true">{burger}</svg></button>
 </header>
 <main>
 <section class="story" id="top">
@@ -401,8 +408,9 @@ def build():
     if extra:
         print("in docs/assets ma non più in site/assets:", ", ".join(sorted(extra)))
     (DOCS / "img").mkdir(exist_ok=True)
-    for name in PAGES:
-        source, target = SHOTS / f"{name}.png", DOCS / "img" / f"{name}.webp"
+    pairs = [(SHOTS / f"{name}.png", f"{name}.webp") for name in PAGES] + [(PHONE / f"{name}.png", f"{name}-telefono.webp") for name in PAGES]
+    for source, name in pairs:
+        target = DOCS / "img" / name
         if not target.exists() or target.stat().st_mtime < source.stat().st_mtime:
             Image.open(source).convert("RGB").save(target, lossless=True, method=6)
     for lang, t in T.items():

@@ -3,6 +3,7 @@
 Uso: python site/build.py   (serve Pillow, per le immagini del report)
 """
 import json
+import random
 import shutil
 from html import escape
 from pathlib import Path
@@ -291,6 +292,17 @@ def checks(t):
             f'<th role="columnheader" scope="col">{database}</th></tr></thead><tbody role="rowgroup">{rows}</tbody></table>')
 
 
+def bubble():
+    """Fumetto dei contatti: i punti sparsi si mettono in fila nel contorno, i tre al centro aspettano una risposta."""
+    draw = random.Random(9)
+    outline = ([(x, 0) for x in range(1, 14)] + [(14, y) for y in range(1, 9)] + [(x, 9) for x in range(13, 5, -1)]
+               + [(5, 10), (4, 11), (3, 12), (3, 11), (3, 10)] + [(x, 9) for x in range(3, 0, -1)] + [(0, y) for y in range(8, 0, -1)])
+    dots = "".join(f'<circle class="dot" r="5.6" style="--a:{draw.uniform(0, 224):.0f}px;--b:{draw.uniform(0, 200):.0f}px;'
+                   f'--c:{x * 16}px;--d:{y * 16}px;--i:{i}"/>' for i, (x, y) in enumerate(outline))
+    waiting = "".join(f'<circle class="wait" cx="{x * 16}" cy="72" r="10.5" style="--i:{i}"/>' for i, x in enumerate([4, 7, 10]))
+    return f'<svg class="bubble" viewBox="-8 -8 240 208" aria-hidden="true">{dots}{waiting}</svg>'
+
+
 def number(value, t):
     return f"{value:,}".replace(",", t["thousands"])
 
@@ -391,6 +403,7 @@ def page(lang):
 </main>
 <footer class="end" id="contact">
 <div class="wrap">
+{bubble()}
 <h2>{t["end_title"]}</h2>
 <p>{t["end_text"]}</p>
 <p class="mail"><a href="mailto:{MAIL}">{MAIL}</a></p>

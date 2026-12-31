@@ -440,7 +440,7 @@
   /* ---------- Dettagli ---------- */
 
   function details() {
-    $$(".panels, .checks").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 62%", once: true, onEnter: () => el.classList.add("in") }));
+    $$(".panels, .checks, .bubble").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 62%", once: true, onEnter: () => el.classList.add("in") }));
 
     const copy = $("[data-copy]");
     if (navigator.clipboard) {

@@ -3,6 +3,7 @@
   "compatibilityLevel": 1600,
   "model": {
     "culture": "it-IT",
+    "description": "Vendite, ordini e consegne di Wide World Importers",
     "discourageImplicitMeasures": true,
     "dataSources": [
       {
@@ -25,12 +26,12 @@
     ],
     "tables": [
       {
-        "name": "Data",
+        "name": "Calendario",
         "dataCategory": "Time",
-        "description": "Calendario, un giorno per riga",
+        "description": "Un giorno per riga, anni interi. Tabella data del modello.",
         "partitions": [
           {
-            "name": "Data",
+            "name": "Calendario",
             "mode": "import",
             "source": {
               "type": "m",
@@ -50,13 +51,15 @@
             "dataType": "int64",
             "sourceColumn": "DateKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Data",
             "dataType": "dateTime",
             "sourceColumn": "Date",
             "summarizeBy": "none",
+            "description": "Giorno",
             "formatString": "dd/MM/yyyy",
             "isKey": true
           },
@@ -65,14 +68,15 @@
             "dataType": "int64",
             "sourceColumn": "Year",
             "summarizeBy": "none",
+            "description": "Anno",
             "formatString": "0"
           },
           {
-            "name": "NumeroTrimestre",
-            "dataType": "int64",
-            "sourceColumn": "Quarter",
+            "name": "Trimestre",
+            "dataType": "string",
+            "sourceColumn": "QuarterName",
             "summarizeBy": "none",
-            "isHidden": true
+            "description": "Da T1 a T4"
           },
           {
             "name": "NumeroMese",
@@ -86,33 +90,61 @@
             "dataType": "string",
             "sourceColumn": "MonthName",
             "summarizeBy": "none",
+            "description": "Nome del mese",
+            "sortByColumn": "NumeroMese"
+          },
+          {
+            "name": "Mese breve",
+            "dataType": "string",
+            "sourceColumn": "MonthShortName",
+            "summarizeBy": "none",
+            "description": "Mese di tre lettere",
             "sortByColumn": "NumeroMese"
           },
           {
             "name": "AnnoMese",
             "dataType": "string",
             "sourceColumn": "YearMonth",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Anno e mese, AAAA-MM"
           },
           {
-            "name": "GiornoSettimana",
+            "name": "Mese e anno",
+            "dataType": "string",
+            "sourceColumn": "YearMonthName",
+            "summarizeBy": "none",
+            "description": "Es. gen 2015",
+            "sortByColumn": "AnnoMese"
+          },
+          {
+            "name": "Settimana ISO",
+            "dataType": "int64",
+            "sourceColumn": "ISOWeek",
+            "summarizeBy": "none",
+            "description": "Settimana ISO 8601",
+            "formatString": "0"
+          },
+          {
+            "name": "NumeroGiorno",
             "dataType": "int64",
             "sourceColumn": "WeekDayNumber",
             "summarizeBy": "none",
             "isHidden": true
           },
           {
+            "name": "Giorno",
+            "dataType": "string",
+            "sourceColumn": "WeekDayName",
+            "summarizeBy": "none",
+            "description": "Giorno della settimana",
+            "sortByColumn": "NumeroGiorno"
+          },
+          {
             "name": "Fine settimana",
             "dataType": "boolean",
             "sourceColumn": "IsWeekend",
-            "summarizeBy": "none"
-          },
-          {
-            "type": "calculated",
-            "name": "Trimestre",
-            "dataType": "string",
-            "expression": "\"T\" & [NumeroTrimestre]",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Sabato o domenica"
           },
           {
             "type": "calculated",
@@ -120,12 +152,14 @@
             "dataType": "boolean",
             "expression": "[ChiaveData] <= MAX ( Vendite[ChiaveData] )",
             "summarizeBy": "none",
-            "isHidden": true
+            "description": "Vero fino all'ultima data venduta",
+            "isHidden": true,
+            "isAvailableInMdx": false
           }
         ],
         "hierarchies": [
           {
-            "name": "Calendario",
+            "name": "Periodo",
             "levels": [
               {
                 "name": "Anno",
@@ -148,7 +182,7 @@
       },
       {
         "name": "Cliente",
-        "description": "Clienti con storico (SCD 2): una riga per versione",
+        "description": "Clienti storicizzati (SCD 2): una riga per versione",
         "partitions": [
           {
             "name": "Cliente",
@@ -171,77 +205,69 @@
             "dataType": "int64",
             "sourceColumn": "CustomerKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isKey": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "CodiceCliente",
             "dataType": "int64",
             "sourceColumn": "CustomerID",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Cliente",
             "dataType": "string",
             "sourceColumn": "CustomerName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Ragione sociale"
           },
           {
-            "name": "Categoria",
+            "name": "Categoria cliente",
             "dataType": "string",
             "sourceColumn": "CategoryName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Al momento della vendita"
           },
           {
             "name": "Gruppo d'acquisto",
             "dataType": "string",
             "sourceColumn": "BuyingGroupName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Gruppo di rivenditori, o Nessuno"
           },
           {
             "name": "Città",
             "dataType": "string",
             "sourceColumn": "CityName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Città di consegna",
+            "dataCategory": "City"
           },
           {
             "name": "Stato",
             "dataType": "string",
             "sourceColumn": "StateProvinceName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Stato federato",
+            "dataCategory": "StateOrProvince"
           },
           {
             "name": "Territorio",
             "dataType": "string",
             "sourceColumn": "SalesTerritory",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Territorio commerciale della città di consegna"
           },
           {
             "name": "Paese",
             "dataType": "string",
             "sourceColumn": "CountryName",
-            "summarizeBy": "none"
-          },
-          {
-            "name": "Valido dal",
-            "dataType": "dateTime",
-            "sourceColumn": "ValidFrom",
             "summarizeBy": "none",
-            "isHidden": true
-          },
-          {
-            "name": "Valido al",
-            "dataType": "dateTime",
-            "sourceColumn": "ValidTo",
-            "summarizeBy": "none",
-            "isHidden": true
-          },
-          {
-            "name": "Versione corrente",
-            "dataType": "boolean",
-            "sourceColumn": "IsCurrent",
-            "summarizeBy": "none",
-            "isHidden": true
+            "description": "Paese di consegna",
+            "dataCategory": "Country"
           }
         ],
         "hierarchies": [
@@ -269,7 +295,7 @@
       },
       {
         "name": "Prodotto",
-        "description": "Articoli venduti",
+        "description": "Articoli",
         "partitions": [
           {
             "name": "Prodotto",
@@ -292,56 +318,84 @@
             "dataType": "int64",
             "sourceColumn": "ProductKey",
             "summarizeBy": "none",
-            "isHidden": true
-          },
-          {
-            "name": "CodiceArticolo",
-            "dataType": "int64",
-            "sourceColumn": "StockItemID",
-            "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isKey": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Prodotto",
             "dataType": "string",
             "sourceColumn": "ProductName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Nome dell'articolo"
+          },
+          {
+            "name": "Categoria prodotto",
+            "dataType": "string",
+            "sourceColumn": "CategoryName",
+            "summarizeBy": "none",
+            "description": "Gruppo più specifico dell'articolo"
           },
           {
             "name": "Colore",
             "dataType": "string",
             "sourceColumn": "Color",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Colore"
           },
           {
             "name": "Marca",
             "dataType": "string",
             "sourceColumn": "Brand",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Marca"
           },
           {
             "name": "Taglia",
             "dataType": "string",
             "sourceColumn": "Size",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Taglia o formato"
           },
           {
             "name": "Fornitore",
             "dataType": "string",
             "sourceColumn": "SupplierName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Fornitore"
           },
           {
             "name": "Prezzo di listino",
             "dataType": "decimal",
             "sourceColumn": "ListPrice",
             "summarizeBy": "none",
-            "formatString": "#,##0.00"
+            "description": "Prezzo di vendita di listino",
+            "formatString": "\\$#,0.00"
+          },
+          {
+            "type": "calculated",
+            "name": "Classe ABC",
+            "dataType": "string",
+            "expression": [
+              "VAR Fatturato = CALCULATE ( SUM ( Vendite[Netto] ) )",
+              "VAR Totale = SUM ( Vendite[Netto] )",
+              "VAR Cumulato =",
+              "    SUMX (",
+              "        FILTER ( Prodotto, CALCULATE ( SUM ( Vendite[Netto] ) ) >= Fatturato ),",
+              "        CALCULATE ( SUM ( Vendite[Netto] ) )",
+              "    )",
+              "VAR Quota = DIVIDE ( Cumulato, Totale )",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( Fatturato ), \"C\", Quota <= 0.8, \"A\", Quota <= 0.95, \"B\", \"C\" )"
+            ],
+            "summarizeBy": "none",
+            "description": "Sull'intero periodo: A = primo 80% del fatturato, B = fino al 95%, C = il resto"
           }
         ]
       },
       {
         "name": "Venditore",
+        "description": "Venditori",
         "partitions": [
           {
             "name": "Venditore",
@@ -364,20 +418,16 @@
             "dataType": "int64",
             "sourceColumn": "SalespersonKey",
             "summarizeBy": "none",
-            "isHidden": true
-          },
-          {
-            "name": "CodicePersona",
-            "dataType": "int64",
-            "sourceColumn": "PersonID",
-            "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isKey": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Venditore",
             "dataType": "string",
             "sourceColumn": "FullName",
-            "summarizeBy": "none"
+            "summarizeBy": "none",
+            "description": "Nome e cognome"
           }
         ]
       },
@@ -402,188 +452,616 @@
         ],
         "columns": [
           {
-            "name": "RigaFattura",
-            "dataType": "int64",
-            "sourceColumn": "InvoiceLineID",
-            "summarizeBy": "none",
-            "isHidden": true
-          },
-          {
             "name": "Fattura",
             "dataType": "int64",
             "sourceColumn": "InvoiceID",
             "summarizeBy": "none",
-            "isHidden": true
+            "description": "Numero fattura",
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveData",
             "dataType": "int64",
             "sourceColumn": "DateKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveCliente",
             "dataType": "int64",
             "sourceColumn": "CustomerKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveProdotto",
             "dataType": "int64",
             "sourceColumn": "ProductKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveVenditore",
             "dataType": "int64",
             "sourceColumn": "SalespersonKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Quantità",
             "dataType": "int64",
             "sourceColumn": "Quantity",
             "summarizeBy": "none",
-            "isHidden": true
-          },
-          {
-            "name": "Prezzo unitario",
-            "dataType": "decimal",
-            "sourceColumn": "UnitPrice",
-            "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Imposta",
             "dataType": "decimal",
             "sourceColumn": "TaxAmount",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Totale",
             "dataType": "decimal",
             "sourceColumn": "TotalAmount",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Utile",
             "dataType": "decimal",
             "sourceColumn": "Profit",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Netto",
             "dataType": "decimal",
             "sourceColumn": "NetAmount",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
+            "name": "Costo",
+            "dataType": "decimal",
+            "sourceColumn": "CostAmount",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
           }
         ],
         "measures": [
           {
             "name": "Fatturato netto",
             "expression": "SUM ( Vendite[Netto] )",
-            "formatString": "#,##0",
             "displayFolder": "Vendite",
-            "description": "Vendite al netto dell'imposta"
+            "description": "Vendite al netto dell'imposta",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
           },
           {
             "name": "Imposta totale",
             "expression": "SUM ( Vendite[Imposta] )",
-            "formatString": "#,##0",
             "displayFolder": "Vendite",
-            "description": "Imposta fatturata"
+            "description": "Imposta fatturata",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
           },
           {
             "name": "Fatturato lordo",
             "expression": "SUM ( Vendite[Totale] )",
-            "formatString": "#,##0",
             "displayFolder": "Vendite",
-            "description": "Vendite imposta inclusa"
+            "description": "Vendite imposta inclusa",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
+          },
+          {
+            "name": "Costo del venduto",
+            "expression": "SUM ( Vendite[Costo] )",
+            "displayFolder": "Vendite",
+            "description": "Fatturato netto meno margine",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
           },
           {
             "name": "Margine",
             "expression": "SUM ( Vendite[Utile] )",
-            "formatString": "#,##0",
             "displayFolder": "Vendite",
-            "description": "Utile sulle righe di fattura"
+            "description": "Margine delle righe di fattura",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
           },
           {
             "name": "Margine %",
             "expression": "DIVIDE ( [Margine], [Fatturato netto] )",
-            "formatString": "0.0%",
             "displayFolder": "Vendite",
-            "description": "Margine sul fatturato netto"
+            "description": "Margine sul fatturato netto",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
           },
           {
             "name": "Quantità venduta",
             "expression": "SUM ( Vendite[Quantità] )",
-            "formatString": "#,##0",
             "displayFolder": "Vendite",
-            "description": "Pezzi fatturati"
+            "description": "Pezzi fatturati",
+            "formatString": "#,0"
           },
           {
             "name": "Numero fatture",
             "expression": "DISTINCTCOUNT ( Vendite[Fattura] )",
-            "formatString": "#,##0",
             "displayFolder": "Vendite",
-            "description": "Fatture emesse"
+            "description": "Fatture emesse",
+            "formatString": "#,0"
           },
           {
             "name": "Valore medio fattura",
             "expression": "DIVIDE ( [Fatturato netto], [Numero fatture] )",
-            "formatString": "#,##0",
             "displayFolder": "Vendite",
-            "description": "Fatturato netto per fattura"
-          },
-          {
-            "name": "Fatturato da inizio anno",
-            "expression": "TOTALYTD ( [Fatturato netto], Data[Data] )",
-            "formatString": "#,##0",
-            "displayFolder": "Tempo",
-            "description": "Progressivo annuo"
-          },
-          {
-            "name": "Fatturato anno precedente",
-            "expression": "IF ( HASONEVALUE ( Data[Anno] ), CALCULATE ( [Fatturato netto], SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( Data[Data] ), KEEPFILTERS ( Data[ConVendite] = TRUE () ) ) ) ) )",
-            "formatString": "#,##0",
-            "displayFolder": "Tempo",
-            "description": "Stesso periodo dell'anno prima, fino all'ultima data venduta; vuota se sono selezionati più anni"
-          },
-          {
-            "name": "Variazione % anno precedente",
-            "expression": "VAR Prec = [Fatturato anno precedente] RETURN IF ( NOT ISBLANK ( [Fatturato netto] ), DIVIDE ( [Fatturato netto] - Prec, Prec ) )",
-            "formatString": "+0.0%;-0.0%;0.0%",
-            "displayFolder": "Tempo",
-            "description": "Crescita sullo stesso periodo"
+            "description": "Fatturato netto per fattura",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
           },
           {
             "name": "Clienti attivi",
             "expression": "CALCULATE ( DISTINCTCOUNT ( Cliente[CodiceCliente] ), Vendite )",
-            "formatString": "#,##0",
-            "displayFolder": "Analisi",
-            "description": "Clienti con almeno una vendita"
+            "displayFolder": "Clienti",
+            "description": "Clienti con almeno una vendita",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Fatturato per cliente",
+            "expression": "DIVIDE ( [Fatturato netto], [Clienti attivi] )",
+            "displayFolder": "Clienti",
+            "description": "Fatturato netto medio per cliente attivo",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
+          },
+          {
+            "name": "Quota primi 10 clienti",
+            "expression": [
+              "VAR Primi = TOPN ( 10, ALLSELECTED ( Cliente[Cliente] ), [Fatturato netto] )",
+              "RETURN",
+              "    DIVIDE (",
+              "        CALCULATE ( [Fatturato netto], KEEPFILTERS ( Primi ) ),",
+              "        CALCULATE ( [Fatturato netto], ALLSELECTED ( Cliente[Cliente] ) )",
+              "    )"
+            ],
+            "displayFolder": "Clienti",
+            "description": "Concentrazione: peso dei dieci clienti maggiori",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Clienti per l'80% del fatturato",
+            "expression": [
+              "VAR Valori = ADDCOLUMNS ( ALLSELECTED ( Cliente[Cliente] ), \"@v\", [Fatturato netto] )",
+              "VAR Soglia = 0.8 * SUMX ( Valori, [@v] )",
+              "VAR Ordinati =",
+              "    ADDCOLUMNS ( FILTER ( Valori, NOT ISBLANK ( [@v] ) ), \"@prima\", VAR v = [@v] RETURN SUMX ( FILTER ( Valori, [@v] > v ), [@v] ) )",
+              "RETURN",
+              "    COUNTROWS ( FILTER ( Ordinati, [@prima] < Soglia ) )"
+            ],
+            "displayFolder": "Clienti",
+            "description": "Quanti clienti, dal maggiore, servono per fare l'80% del fatturato",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Fatturato anno precedente",
+            "expression": "CALCULATE ( [Fatturato netto], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Stesso periodo dell'anno prima, fino all'ultima data venduta; vuoto se sono selezionati più anni",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
+          },
+          {
+            "name": "Variazione anno precedente",
+            "expression": [
+              "VAR Attuale = [Fatturato netto]",
+              "VAR Prec = [Fatturato anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), Attuale - Prec )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Differenza di fatturato sull'anno precedente",
+            "formatString": "+\\$#,0;-\\$#,0;\\$#,0",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Variazione % anno precedente",
+            "expression": [
+              "VAR Attuale = [Fatturato netto]",
+              "VAR Prec = [Fatturato anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), DIVIDE ( Attuale - Prec, Prec ) )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Crescita del fatturato sullo stesso periodo",
+            "formatString": "+#,0.0%;-#,0.0%;#,0.0%",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Margine anno precedente",
+            "expression": "CALCULATE ( [Margine], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Margine dello stesso periodo",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
+          },
+          {
+            "name": "Variazione % margine",
+            "expression": [
+              "VAR Attuale = [Margine]",
+              "VAR Prec = [Margine anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), DIVIDE ( Attuale - Prec, Prec ) )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Crescita del margine",
+            "formatString": "+#,0.0%;-#,0.0%;#,0.0%",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Margine % anno precedente",
+            "expression": "CALCULATE ( [Margine %], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Margine % dello stesso periodo",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Variazione margine % (punti)",
+            "expression": [
+              "VAR Attuale = [Margine %]",
+              "VAR Prec = [Margine % anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), ( Attuale - Prec ) * 100 )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Differenza di margine % in punti percentuali",
+            "formatString": "+0.0\" pp\";-0.0\" pp\";0.0\" pp\"",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Clienti attivi anno precedente",
+            "expression": "CALCULATE ( [Clienti attivi], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Clienti attivi dello stesso periodo",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Variazione % clienti attivi",
+            "expression": [
+              "VAR Attuale = [Clienti attivi]",
+              "VAR Prec = [Clienti attivi anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), DIVIDE ( Attuale - Prec, Prec ) )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Crescita dei clienti attivi",
+            "formatString": "+#,0.0%;-#,0.0%;#,0.0%",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Valore medio fattura anno precedente",
+            "expression": "CALCULATE ( [Valore medio fattura], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Valore medio dello stesso periodo",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
+          },
+          {
+            "name": "Variazione % valore medio fattura",
+            "expression": [
+              "VAR Attuale = [Valore medio fattura]",
+              "VAR Prec = [Valore medio fattura anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), DIVIDE ( Attuale - Prec, Prec ) )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Crescita del valore medio",
+            "formatString": "+#,0.0%;-#,0.0%;#,0.0%",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Fatturato da inizio anno",
+            "expression": "CALCULATE ( [Fatturato netto], 'Confronto temporale'[Confronto] = \"Da inizio anno\" )",
+            "displayFolder": "Confronto",
+            "description": "Progressivo annuo",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
+          },
+          {
+            "name": "Fatturato ultimi 12 mesi",
+            "expression": "CALCULATE ( [Fatturato netto], 'Confronto temporale'[Confronto] = \"Ultimi 12 mesi\" )",
+            "displayFolder": "Confronto",
+            "description": "Dodici mesi che finiscono all'ultima data venduta del periodo",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
           },
           {
             "name": "Quota sul totale",
             "expression": "DIVIDE ( [Fatturato netto], CALCULATE ( [Fatturato netto], ALLSELECTED () ) )",
-            "formatString": "0.0%",
             "displayFolder": "Analisi",
-            "description": "Peso sul totale selezionato"
+            "description": "Peso sul totale selezionato",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
           },
           {
             "name": "Classifica prodotto",
-            "expression": "IF ( HASONEVALUE ( Prodotto[Prodotto] ) && NOT ISBLANK ( [Fatturato netto] ), RANKX ( ALLSELECTED ( Prodotto[Prodotto] ), [Fatturato netto] ) )",
-            "formatString": "0",
+            "expression": [
+              "IF (",
+              "    HASONEVALUE ( Prodotto[Prodotto] ) && NOT ISBLANK ( [Fatturato netto] ),",
+              "    RANKX ( ALLSELECTED ( Prodotto[Prodotto] ), [Fatturato netto] )",
+              ")"
+            ],
             "displayFolder": "Analisi",
-            "description": "Posizione per fatturato"
+            "description": "Posizione del prodotto per fatturato",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Quota cumulata prodotti",
+            "expression": [
+              "VAR Corrente = [Fatturato netto]",
+              "VAR Elenco = ALLSELECTED ( Prodotto[Prodotto] )",
+              "RETURN",
+              "    IF (",
+              "        HASONEVALUE ( Prodotto[Prodotto] ) && NOT ISBLANK ( Corrente ),",
+              "        DIVIDE (",
+              "            SUMX ( FILTER ( Elenco, [Fatturato netto] >= Corrente ), [Fatturato netto] ),",
+              "            CALCULATE ( [Fatturato netto], Elenco )",
+              "        )",
+              "    )"
+            ],
+            "displayFolder": "Analisi",
+            "description": "Curva di Pareto: peso cumulato dal prodotto più venduto",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Prodotti per l'80% del fatturato",
+            "expression": [
+              "VAR Valori = ADDCOLUMNS ( ALLSELECTED ( Prodotto[Prodotto] ), \"@v\", [Fatturato netto] )",
+              "VAR Soglia = 0.8 * SUMX ( Valori, [@v] )",
+              "VAR Ordinati =",
+              "    ADDCOLUMNS ( FILTER ( Valori, NOT ISBLANK ( [@v] ) ), \"@prima\", VAR v = [@v] RETURN SUMX ( FILTER ( Valori, [@v] > v ), [@v] ) )",
+              "RETURN",
+              "    COUNTROWS ( FILTER ( Ordinati, [@prima] < Soglia ) )"
+            ],
+            "displayFolder": "Analisi",
+            "description": "Quanti prodotti, dal più venduto, servono per fare l'80% del fatturato",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Aggiornato al",
+            "expression": [
+              "VAR k = CALCULATE ( MAX ( Vendite[ChiaveData] ), REMOVEFILTERS () )",
+              "RETURN",
+              "    \"Dati aggiornati al \"",
+              "        & FORMAT ( DATE ( INT ( k / 10000 ), MOD ( INT ( k / 100 ), 100 ), MOD ( k, 100 ) ), \"dd/MM/yyyy\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Ultima data di vendita caricata",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta fatturato",
+            "expression": [
+              "VAR v = [Variazione % anno precedente]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\" ) & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto per la scheda del fatturato",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta margine",
+            "expression": [
+              "VAR v = [Variazione % margine]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\" ) & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto del margine",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta margine %",
+            "expression": [
+              "VAR v = [Variazione margine % (punti)]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\" ) & \" pp\" & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto del margine %",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta valore medio",
+            "expression": [
+              "VAR v = [Variazione % valore medio fattura]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\" ) & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto del valore medio",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta clienti",
+            "expression": [
+              "VAR v = [Variazione % clienti attivi]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\" ) & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto dei clienti attivi",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore fatturato",
+            "expression": [
+              "VAR v = [Variazione % anno precedente]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se cresce",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore margine",
+            "expression": [
+              "VAR v = [Variazione % margine]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se cresce",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore margine %",
+            "expression": [
+              "VAR v = [Variazione margine % (punti)]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se cresce",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore valore medio",
+            "expression": [
+              "VAR v = [Variazione % valore medio fattura]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se cresce",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore clienti",
+            "expression": [
+              "VAR v = [Variazione % clienti attivi]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se cresce",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
           }
         ]
       },
@@ -608,136 +1086,689 @@
         ],
         "columns": [
           {
-            "name": "RigaOrdine",
-            "dataType": "int64",
-            "sourceColumn": "OrderLineID",
-            "summarizeBy": "none",
-            "isHidden": true
-          },
-          {
             "name": "Ordine",
             "dataType": "int64",
             "sourceColumn": "OrderID",
             "summarizeBy": "none",
-            "isHidden": true
+            "description": "Numero ordine",
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveData",
             "dataType": "int64",
             "sourceColumn": "OrderDateKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
+            "name": "ChiaveConsegnaPrevista",
+            "dataType": "int64",
+            "sourceColumn": "ExpectedDeliveryDateKey",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveConsegna",
             "dataType": "int64",
-            "sourceColumn": "ExpectedDeliveryDateKey",
+            "sourceColumn": "DeliveryDateKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveCliente",
             "dataType": "int64",
             "sourceColumn": "CustomerKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveProdotto",
             "dataType": "int64",
             "sourceColumn": "ProductKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "ChiaveVenditore",
             "dataType": "int64",
             "sourceColumn": "SalespersonKey",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Quantità",
             "dataType": "int64",
             "sourceColumn": "Quantity",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Prelevata",
             "dataType": "int64",
             "sourceColumn": "PickedQuantity",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
             "name": "Prezzo unitario",
             "dataType": "decimal",
             "sourceColumn": "UnitPrice",
             "summarizeBy": "none",
-            "isHidden": true
+            "isHidden": true,
+            "isAvailableInMdx": false
           },
           {
-            "type": "calculated",
+            "name": "ConBackorder",
+            "dataType": "int64",
+            "sourceColumn": "HasBackorder",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
+            "name": "Consegnata",
+            "dataType": "int64",
+            "sourceColumn": "IsDelivered",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
+            "name": "InOrario",
+            "dataType": "int64",
+            "sourceColumn": "IsOnTime",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
             "name": "GiorniConsegna",
             "dataType": "int64",
-            "expression": "DATEDIFF ( DATE ( INT ( [ChiaveData] / 10000 ), MOD ( INT ( [ChiaveData] / 100 ), 100 ), MOD ( [ChiaveData], 100 ) ), DATE ( INT ( [ChiaveConsegna] / 10000 ), MOD ( INT ( [ChiaveConsegna] / 100 ), 100 ), MOD ( [ChiaveConsegna], 100 ) ), DAY )",
+            "sourceColumn": "DaysToDelivery",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
+            "name": "GiorniRitardo",
+            "dataType": "int64",
+            "sourceColumn": "DaysLate",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
+            "name": "Evasione",
+            "dataType": "string",
+            "sourceColumn": "FulfilmentStatus",
+            "summarizeBy": "none",
+            "description": "Completa, con backorder o non evasa"
+          },
+          {
+            "name": "Esito consegna",
+            "dataType": "string",
+            "sourceColumn": "DeliveryStatus",
+            "summarizeBy": "none",
+            "description": "Rispetto alla data prevista"
+          },
+          {
+            "name": "Fascia di ritardo",
+            "dataType": "string",
+            "sourceColumn": "DelayBand",
+            "summarizeBy": "none",
+            "description": "Giorni oltre la data prevista",
+            "sortByColumn": "OrdineFascia"
+          },
+          {
+            "name": "OrdineFascia",
+            "dataType": "int64",
+            "sourceColumn": "DelayBandOrder",
             "summarizeBy": "none",
             "isHidden": true
           }
         ],
         "measures": [
           {
+            "name": "Numero ordini",
+            "expression": "DISTINCTCOUNT ( Ordini[Ordine] )",
+            "displayFolder": "Ordini",
+            "description": "Ordini ricevuti",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Righe d'ordine",
+            "expression": "COUNTROWS ( Ordini )",
+            "displayFolder": "Ordini",
+            "description": "Righe ordinate",
+            "formatString": "#,0"
+          },
+          {
             "name": "Quantità ordinata",
             "expression": "SUM ( Ordini[Quantità] )",
-            "formatString": "#,##0",
             "displayFolder": "Ordini",
-            "description": "Pezzi ordinati"
+            "description": "Pezzi ordinati",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Valore ordinato",
+            "expression": "SUMX ( Ordini, Ordini[Quantità] * Ordini[Prezzo unitario] )",
+            "displayFolder": "Ordini",
+            "description": "Ordinato a prezzo d'ordine, senza imposta",
+            "formatString": "\\$#,0;-\\$#,0;\\$#,0"
           },
           {
             "name": "Quantità prelevata",
             "expression": "SUM ( Ordini[Prelevata] )",
-            "formatString": "#,##0",
-            "displayFolder": "Ordini",
-            "description": "Pezzi prelevati dal magazzino"
+            "displayFolder": "Evasione",
+            "description": "Pezzi prelevati dal magazzino",
+            "formatString": "#,0"
           },
           {
-            "name": "% prelevata",
+            "name": "% quantità evasa",
             "expression": "DIVIDE ( [Quantità prelevata], [Quantità ordinata] )",
-            "formatString": "0.0%",
-            "displayFolder": "Ordini",
-            "description": "Quota dell'ordinato già prelevata"
+            "displayFolder": "Evasione",
+            "description": "Quota dell'ordinato già prelevata",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
           },
           {
-            "name": "Numero ordini",
-            "expression": "DISTINCTCOUNT ( Ordini[Ordine] )",
-            "formatString": "#,##0",
-            "displayFolder": "Ordini",
-            "description": "Ordini ricevuti"
+            "name": "Quantità non evasa",
+            "expression": "[Quantità ordinata] - [Quantità prelevata]",
+            "displayFolder": "Evasione",
+            "description": "Pezzi ancora da prelevare",
+            "formatString": "#,0"
           },
           {
-            "name": "Giorni medi alla consegna prevista",
-            "expression": "AVERAGE ( Ordini[GiorniConsegna] )",
-            "formatString": "0.00",
-            "displayFolder": "Ordini",
-            "description": "Media per riga d'ordine"
+            "name": "Righe non evase",
+            "expression": "CALCULATE ( [Righe d'ordine], Ordini[Prelevata] = 0 )",
+            "displayFolder": "Evasione",
+            "description": "Righe senza alcun prelievo",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Ordini con backorder",
+            "expression": "CALCULATE ( [Numero ordini], Ordini[ConBackorder] = 1 )",
+            "displayFolder": "Evasione",
+            "description": "Ordini il cui residuo è passato a un nuovo ordine",
+            "formatString": "#,0"
+          },
+          {
+            "name": "% ordini con backorder",
+            "expression": "DIVIDE ( [Ordini con backorder], [Numero ordini] )",
+            "displayFolder": "Evasione",
+            "description": "Quota di ordini non evasi per intero",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Ordini consegnati",
+            "expression": "CALCULATE ( [Numero ordini], Ordini[Consegnata] = 1 )",
+            "displayFolder": "Consegne",
+            "description": "Ordini con consegna confermata",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Ordini in orario",
+            "expression": "CALCULATE ( [Numero ordini], Ordini[InOrario] = 1 )",
+            "displayFolder": "Consegne",
+            "description": "Consegnati entro la data prevista",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Ordini in ritardo",
+            "expression": "[Ordini consegnati] - [Ordini in orario]",
+            "displayFolder": "Consegne",
+            "description": "Consegnati dopo la data prevista",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Puntualità consegne",
+            "expression": "DIVIDE ( [Ordini in orario], [Ordini consegnati] )",
+            "displayFolder": "Consegne",
+            "description": "Quota di ordini consegnati entro la data prevista",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Giorni medi di consegna",
+            "expression": "AVERAGEX ( SUMMARIZE ( Ordini, Ordini[Ordine], Ordini[GiorniConsegna] ), Ordini[GiorniConsegna] )",
+            "displayFolder": "Consegne",
+            "description": "Dall'ordine alla consegna confermata, media per ordine",
+            "formatString": "#,0.0"
+          },
+          {
+            "name": "Giorni medi di ritardo",
+            "expression": [
+              "AVERAGEX (",
+              "    FILTER ( SUMMARIZE ( Ordini, Ordini[Ordine], Ordini[GiorniRitardo] ), Ordini[GiorniRitardo] > 0 ),",
+              "    Ordini[GiorniRitardo]",
+              ")"
+            ],
+            "displayFolder": "Consegne",
+            "description": "Solo gli ordini in ritardo",
+            "formatString": "#,0.0"
           },
           {
             "name": "Quantità in consegna prevista",
-            "expression": "CALCULATE ( [Quantità ordinata], USERELATIONSHIP ( Ordini[ChiaveConsegna], Data[ChiaveData] ) )",
-            "formatString": "#,##0",
-            "displayFolder": "Ordini",
-            "description": "Pezzi per data di consegna prevista"
+            "expression": "CALCULATE ( [Quantità ordinata], USERELATIONSHIP ( Ordini[ChiaveConsegnaPrevista], Calendario[ChiaveData] ) )",
+            "displayFolder": "Consegne",
+            "description": "Pezzi per data di consegna prevista",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Quantità consegnata",
+            "expression": "CALCULATE ( [Quantità prelevata], Ordini[Consegnata] = 1, USERELATIONSHIP ( Ordini[ChiaveConsegna], Calendario[ChiaveData] ) )",
+            "displayFolder": "Consegne",
+            "description": "Pezzi per data di consegna confermata",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Puntualità anno precedente",
+            "expression": "CALCULATE ( [Puntualità consegne], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Puntualità dello stesso periodo",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Variazione puntualità (punti)",
+            "expression": [
+              "VAR Attuale = [Puntualità consegne]",
+              "VAR Prec = [Puntualità anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), ( Attuale - Prec ) * 100 )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Differenza di puntualità in punti percentuali",
+            "formatString": "+0.0\" pp\";-0.0\" pp\";0.0\" pp\"",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "% quantità evasa anno precedente",
+            "expression": "CALCULATE ( [% quantità evasa], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Evasione dello stesso periodo",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Variazione evasione (punti)",
+            "expression": [
+              "VAR Attuale = [% quantità evasa]",
+              "VAR Prec = [% quantità evasa anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), ( Attuale - Prec ) * 100 )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Differenza di evasione in punti percentuali",
+            "formatString": "+0.0\" pp\";-0.0\" pp\";0.0\" pp\"",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "% ordini con backorder anno precedente",
+            "expression": "CALCULATE ( [% ordini con backorder], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Backorder dello stesso periodo",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
+          },
+          {
+            "name": "Variazione backorder (punti)",
+            "expression": [
+              "VAR Attuale = [% ordini con backorder]",
+              "VAR Prec = [% ordini con backorder anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), ( Attuale - Prec ) * 100 )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Differenza di backorder in punti percentuali",
+            "formatString": "+0.0\" pp\";-0.0\" pp\";0.0\" pp\"",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Numero ordini anno precedente",
+            "expression": "CALCULATE ( [Numero ordini], 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+            "displayFolder": "Confronto",
+            "description": "Ordini dello stesso periodo",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Variazione % ordini",
+            "expression": [
+              "VAR Attuale = [Numero ordini]",
+              "VAR Prec = [Numero ordini anno precedente]",
+              "RETURN",
+              "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), DIVIDE ( Attuale - Prec, Prec ) )"
+            ],
+            "displayFolder": "Confronto",
+            "description": "Crescita degli ordini",
+            "formatString": "+#,0.0%;-#,0.0%;#,0.0%",
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"PERCENTAGE_FORMATTING\", \"INTEGER_FORMATTING\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta ordini",
+            "expression": [
+              "VAR v = [Variazione % ordini]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0%\" ) & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto degli ordini",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta puntualità",
+            "expression": [
+              "VAR v = [Variazione puntualità (punti)]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\" ) & \" pp\" & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto della puntualità",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta evasione",
+            "expression": [
+              "VAR v = [Variazione evasione (punti)]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\" ) & \" pp\" & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto dell'evasione",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Etichetta backorder",
+            "expression": [
+              "VAR v = [Variazione backorder (punti)]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Scegli un anno per il confronto\",",
+              "        IF ( v >= 0, \"▲ \", \"▼ \" ) & FORMAT ( ABS ( v ), \"0.0\" ) & \" pp\" & \" sull'anno precedente\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo di confronto del backorder",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore ordini",
+            "expression": [
+              "VAR v = [Variazione % ordini]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se cresce",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore puntualità",
+            "expression": [
+              "VAR v = [Variazione puntualità (punti)]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se migliora",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore evasione",
+            "expression": [
+              "VAR v = [Variazione evasione (punti)]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v >= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se migliora",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Colore backorder",
+            "expression": [
+              "VAR v = [Variazione backorder (punti)]",
+              "RETURN",
+              "    SWITCH ( TRUE (), ISBLANK ( v ), \"#605E5C\", v <= 0, \"#0E7A0D\", \"#C4262E\" )"
+            ],
+            "displayFolder": "Report",
+            "description": "Verde se diminuisce",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Sicurezza",
+        "description": "Territori visibili a ogni utente (dw.SecurityUserTerritory)",
+        "isHidden": true,
+        "annotations": [
+          {
+            "name": "BestPracticeAnalyzer_IgnoreRules",
+            "value": "{\"RuleIDs\": [\"ENSURE_TABLES_HAVE_RELATIONSHIPS\"]}"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Sicurezza",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Origine = #\"WWI_DWH\",",
+                "    Vista = Origine{[Schema=\"rpt\",Item=\"SecurityUserTerritory\"]}[Data]",
+                "in",
+                "    Vista"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "Utente",
+            "dataType": "string",
+            "sourceColumn": "UserName",
+            "summarizeBy": "none",
+            "description": "Account Windows",
+            "isAvailableInMdx": false
+          },
+          {
+            "name": "Territorio",
+            "dataType": "string",
+            "sourceColumn": "SalesTerritory",
+            "summarizeBy": "none",
+            "description": "Territorio visibile",
+            "isAvailableInMdx": false
+          }
+        ]
+      },
+      {
+        "name": "Confronto temporale",
+        "description": "Gruppo di calcolo: applica il confronto scelto a qualsiasi misura",
+        "calculationGroup": {
+          "precedence": 10,
+          "calculationItems": [
+            {
+              "name": "Valore",
+              "expression": "SELECTEDMEASURE ()",
+              "ordinal": 0,
+              "description": "La misura così com'è"
+            },
+            {
+              "name": "Anno precedente",
+              "expression": [
+                "IF (",
+                "    HASONEVALUE ( Calendario[Anno] ),",
+                "    CALCULATE (",
+                "        SELECTEDMEASURE (),",
+                "        SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( Calendario[Data] ), KEEPFILTERS ( Calendario[ConVendite] = TRUE () ) ) )",
+                "    )",
+                ")"
+              ],
+              "ordinal": 1,
+              "description": "Stesso periodo dell'anno prima, fino all'ultima data venduta"
+            },
+            {
+              "name": "Variazione",
+              "expression": [
+                "VAR Attuale = SELECTEDMEASURE ()",
+                "VAR Prec = CALCULATE ( SELECTEDMEASURE (), 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+                "RETURN",
+                "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), Attuale - Prec )"
+              ],
+              "ordinal": 2,
+              "description": "Differenza sull'anno precedente"
+            },
+            {
+              "name": "Variazione %",
+              "expression": [
+                "VAR Attuale = SELECTEDMEASURE ()",
+                "VAR Prec = CALCULATE ( SELECTEDMEASURE (), 'Confronto temporale'[Confronto] = \"Anno precedente\" )",
+                "RETURN",
+                "    IF ( NOT ISBLANK ( Attuale ) && NOT ISBLANK ( Prec ), DIVIDE ( Attuale - Prec, Prec ) )"
+              ],
+              "ordinal": 3,
+              "description": "Crescita sull'anno precedente",
+              "formatStringDefinition": {
+                "expression": "\"+#,0.0%;-#,0.0%;#,0.0%\""
+              }
+            },
+            {
+              "name": "Da inizio anno",
+              "expression": "CALCULATE ( SELECTEDMEASURE (), DATESYTD ( Calendario[Data] ) )",
+              "ordinal": 4,
+              "description": "Progressivo dal 1° gennaio"
+            },
+            {
+              "name": "Ultimi 12 mesi",
+              "expression": [
+                "VAR Fine = CALCULATE ( MAX ( Calendario[Data] ), KEEPFILTERS ( Calendario[ConVendite] = TRUE () ) )",
+                "RETURN",
+                "    CALCULATE ( SELECTEDMEASURE (), DATESINPERIOD ( Calendario[Data], Fine, -1, YEAR ) )"
+              ],
+              "ordinal": 5,
+              "description": "Dodici mesi mobili"
+            }
+          ]
+        },
+        "columns": [
+          {
+            "name": "Confronto",
+            "dataType": "string",
+            "sourceColumn": "Name",
+            "sortByColumn": "Ordine",
+            "summarizeBy": "none",
+            "description": "Tipo di confronto"
+          },
+          {
+            "name": "Ordine",
+            "dataType": "int64",
+            "sourceColumn": "Ordinal",
+            "isHidden": true,
+            "summarizeBy": "none"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Confronto temporale",
+            "source": {
+              "type": "calculationGroup"
+            }
           }
         ]
       }
     ],
     "relationships": [
       {
-        "name": "Vendite_ChiaveData_Data",
+        "name": "Vendite_ChiaveData_Calendario",
         "fromTable": "Vendite",
         "fromColumn": "ChiaveData",
-        "toTable": "Data",
+        "toTable": "Calendario",
         "toColumn": "ChiaveData"
       },
       {
@@ -762,10 +1793,10 @@
         "toColumn": "ChiaveVenditore"
       },
       {
-        "name": "Ordini_ChiaveData_Data",
+        "name": "Ordini_ChiaveData_Calendario",
         "fromTable": "Ordini",
         "fromColumn": "ChiaveData",
-        "toTable": "Data",
+        "toTable": "Calendario",
         "toColumn": "ChiaveData"
       },
       {
@@ -790,23 +1821,52 @@
         "toColumn": "ChiaveVenditore"
       },
       {
-        "name": "Ordini_ChiaveConsegna_Data",
+        "name": "Ordini_ChiaveConsegnaPrevista_Calendario",
+        "fromTable": "Ordini",
+        "fromColumn": "ChiaveConsegnaPrevista",
+        "toTable": "Calendario",
+        "toColumn": "ChiaveData",
+        "isActive": false
+      },
+      {
+        "name": "Ordini_ChiaveConsegna_Calendario",
         "fromTable": "Ordini",
         "fromColumn": "ChiaveConsegna",
-        "toTable": "Data",
+        "toTable": "Calendario",
         "toColumn": "ChiaveData",
         "isActive": false
       }
     ],
     "roles": [
       {
-        "name": "Territorio Southwest",
-        "description": "Esempio di sicurezza a livello di riga",
+        "name": "Direzione",
+        "description": "Vede tutti i dati",
         "modelPermission": "read",
+        "annotations": [
+          {
+            "name": "BestPracticeAnalyzer_IgnoreRules",
+            "value": "{\"RuleIDs\": [\"REMOVE_ROLES_WITH_NO_MEMBERS\"]}"
+          }
+        ]
+      },
+      {
+        "name": "Responsabile di territorio",
+        "description": "Vede solo i territori assegnati all'utente in dw.SecurityUserTerritory",
+        "modelPermission": "read",
+        "annotations": [
+          {
+            "name": "BestPracticeAnalyzer_IgnoreRules",
+            "value": "{\"RuleIDs\": [\"REMOVE_ROLES_WITH_NO_MEMBERS\"]}"
+          }
+        ],
         "tablePermissions": [
           {
+            "name": "Sicurezza",
+            "filterExpression": "Sicurezza[Utente] = USERNAME ()"
+          },
+          {
             "name": "Cliente",
-            "filterExpression": "Cliente[Territorio] = \"Southwest\""
+            "filterExpression": "CONTAINS ( Sicurezza, Sicurezza[Utente], USERNAME (), Sicurezza[Territorio], Cliente[Territorio] )"
           }
         ]
       }

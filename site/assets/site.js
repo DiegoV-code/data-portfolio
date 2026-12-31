@@ -317,9 +317,10 @@
   function headline() {
     if (calm || scrollY > innerHeight / 2) return;
     const split = SplitText.create(".hero h1", { type: "lines", mask: "lines", linesClass: "line" });
-    gsap.timeline({ onComplete: () => split.revert() })
+    const show = gsap.timeline({ onComplete: () => split.revert() })
       .from(split.lines, { yPercent: 115, duration: 1.05, stagger: .09, ease: "power4.out" })
       .from(".hero .copy > p", { opacity: 0, y: 14, duration: .7, stagger: .1, ease: "power2.out", clearProps: "all" }, .45);
+    setTimeout(() => { if (show.progress() < 1) show.progress(1); }, 2400);      // telefono lento: il titolo non può farsi aspettare
   }
 
   /* ---------- Testata ---------- */

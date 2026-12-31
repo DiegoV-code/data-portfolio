@@ -112,8 +112,9 @@ T = {
     "me": ["Faccio il data analyst a tempo pieno. Seguo ogni lavoro dalla prima richiesta al report finito: analizzo grandi "
            "volumi di dati su SQL Server e Oracle, costruisco i modelli in Tabular o in Power Pivot e scrivo le misure DAX. "
            "I clienti sono internazionali, quindi lavoro in italiano e in inglese.",
-           "Costruisco anche server MCP e plugin che collegano Claude a database e strumenti di lavoro. In azienda servono "
-           "soprattutto a formare i colleghi; a me anche per automatizzare quello che si ripete ogni giorno."],
+           "Costruisco anche server MCP e plugin: collegano l'AI ai database e agli strumenti di lavoro, così può svolgere "
+           "attività che oggi si fanno a mano. Su questi temi ho fatto anche lezione nell'academy della mia azienda, per "
+           "spiegare come funzionano i modelli e cosa sono gli MCP."],
     "facts": [("Dati", "SQL Server, Oracle, modellazione dimensionale"),
               ("Report", "Power BI, DAX avanzato, cubi Tabular"),
               ("Excel", "Excel avanzato, modelli dati in Power Pivot"),
@@ -208,8 +209,9 @@ T = {
     "me": ["I'm a full-time data analyst. I follow each job from the first request to the finished report: I analyse large "
            "volumes of data on SQL Server and Oracle, build the models in Tabular or Power Pivot and write the DAX measures. "
            "The clients are international, so I work in Italian and English.",
-           "I also build MCP servers and plugins that connect Claude to databases and work tools. The company uses them mostly "
-           "to train colleagues; I use them to automate whatever repeats every day as well."],
+           "I also build MCP servers and plugins: they connect AI to databases and work tools, so it can take on tasks that "
+           "people do by hand today. I've taught these topics at my company's academy too, explaining how the models work and "
+           "what MCP is."],
     "facts": [("Data", "SQL Server, Oracle, dimensional modelling"),
               ("Reports", "Power BI, advanced DAX, Tabular cubes"),
               ("Excel", "Advanced Excel, Power Pivot data models"),
@@ -346,7 +348,7 @@ def page(lang):
 <body>
 <a class="skip" href="#{project}">{t["skip"]}</a>
 <header class="top">
-<a class="brand" href="#top"><img src="{root}assets/diego.webp" width="342" height="342" alt="">Diego Vianello</a>
+<a class="brand" href="#top"><img src="{root}assets/diego-piccola.webp" width="112" height="112" alt="">Diego Vianello</a>
 <nav id="menu" aria-label="{t["nav_label"]}">{nav}<a href="#contact">{t["write"]}</a></nav>
 <a class="lang" href="{swap}" hreflang="{t["other"]}" lang="{t["other"]}"><svg viewBox="0 0 30 30" aria-hidden="true">{FLAGS[t["other"]]}</svg><span>{t["other_label"]}</span></a>
 <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true">{burger}</svg></button>
@@ -378,7 +380,7 @@ def page(lang):
 <div class="wrap"><h2>{t["do_title"]}</h2><ul>{offers}</ul></div>
 </section>
 <section class="me" id="{about}">
-<div class="wrap"><div class="bio"><div class="hello"><img class="face" src="{root}assets/diego.webp" width="342" height="342" alt="Diego Vianello"><h2>{t["me_title"]}</h2></div>{me}</div><dl>{facts}</dl>
+<div class="wrap"><div class="bio"><div class="hello"><img class="face" src="{root}assets/diego.webp" width="640" height="640" loading="lazy" alt="Diego Vianello"><h2>{t["me_title"]}</h2></div>{me}</div><dl>{facts}</dl>
 <div class="path"><h3 class="visually-hidden">{t["path_title"]}</h3><ol>{path}</ol></div></div>
 </section>
 </main>

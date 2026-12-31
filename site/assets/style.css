@@ -175,7 +175,7 @@ a { color: inherit; }
 .me { padding-block: clamp(4.5rem, 9vw, 8.5rem); background: var(--mist); }
 .me .wrap { display: grid; gap: 3rem; }
 .hello { display: flex; align-items: center; gap: clamp(1.25rem, 2.6vw, 2.5rem); }
-.face { width: clamp(6.5rem, 12vw, 10.75rem); clip-path: circle(49.9%); transition: clip-path .9s cubic-bezier(.65, 0, .15, 1); }
+.face { width: clamp(6.5rem, 14vw, 13rem); clip-path: circle(49.5%); transition: clip-path .9s cubic-bezier(.65, 0, .15, 1); }
 .js .face:not(.in) { clip-path: circle(5%); }
 .bio p { max-width: 35rem; margin-top: 1.5rem; font-size: clamp(1.125rem, 1.45vw, 1.3125rem); line-height: 1.55; }
 .me dl { display: grid; gap: 1.15rem; align-content: start; }

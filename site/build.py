@@ -3,6 +3,7 @@
 Uso: python site/build.py   (serve Pillow, per le immagini del report)
 """
 import json
+import math
 import random
 import shutil
 from html import escape
@@ -123,14 +124,16 @@ T = {
            "Ho cominciato dal web, con un corso da sviluppatore full stack all'Accademia delle Professioni di Padova "
            "(2023-2024). Poi l'ITS Mario Volpato, AI and Data Specialist, chiuso nel 2026 con 97/100 e una tesi sui server "
            "MCP. In azienda sono entrato in stage nel 2025 e mi hanno assunto mentre studiavo."],
-    "facts": [("Dati", "SQL Server, Oracle, modellazione dimensionale"),
-              ("Excel", "Excel avanzato, modelli dati in Power Pivot"),
-              ("Report", "Power BI, DAX avanzato, cubi Tabular"),
-              ("Automazioni", "Python, PowerShell"),
-              ("AI", "Claude, server MCP, plugin e skill, basi di machine learning"),
-              ("Web", "HTML, CSS, JavaScript, PHP con Laravel"),
-              ("In squadra", "Azure DevOps, Wrike, ticketing"),
-              ("Lingue", "Italiano madrelingua. Inglese ogni giorno al lavoro: B2 in lettura e ascolto, B1 scritto e parlato")],
+    "tools_title": "Con cosa lavoro",
+    "tools": [("Report", ["Power BI", "DAX avanzato", "Cubi Tabular"]),
+              ("Excel", ["Excel avanzato", "Power Pivot", "Modelli dati"]),
+              ("Dati", ["SQL Server", "Oracle", "Modelli dimensionali"]),
+              ("AI", ["Claude", "Server MCP", "Plugin e skill", "Basi di machine learning"]),
+              ("Automazioni", ["Python", "PowerShell"]),
+              ("Web", ["HTML, CSS, JavaScript", "PHP con Laravel"]),
+              ("In squadra", ["Azure DevOps", "Wrike", "Ticketing"]),
+              ("Lingue", ["Italiano madrelingua", "Inglese B2 in lettura e ascolto, B1 scritto e parlato"])],
+    "arrows": ("Indietro", "Avanti"),
     "end_title": "Scrivimi",
     "end_text": "Per un progetto, per una proposta di lavoro o per una domanda. Bastano due righe.",
     "copy": "Copia l'indirizzo", "copied": "Copiato",
@@ -223,14 +226,16 @@ T = {
            "I started on the web, with a full stack developer course at the Accademia delle Professioni in Padua (2023-2024). "
            "Then came ITS Mario Volpato, AI and Data Specialist, finished in 2026 with 97/100 and a thesis on MCP servers. "
            "I joined my company as an intern in 2025 and was hired while still studying."],
-    "facts": [("Data", "SQL Server, Oracle, dimensional modelling"),
-              ("Excel", "Advanced Excel, Power Pivot data models"),
-              ("Reports", "Power BI, advanced DAX, Tabular cubes"),
-              ("Automation", "Python, PowerShell"),
-              ("AI", "Claude, MCP servers, plugins and skills, machine learning basics"),
-              ("Web", "HTML, CSS, JavaScript, PHP with Laravel"),
-              ("Teamwork", "Azure DevOps, Wrike, ticketing"),
-              ("Languages", "Italian, native. English every day at work: B2 reading and listening, B1 writing and speaking")],
+    "tools_title": "What I work with",
+    "tools": [("Reports", ["Power BI", "Advanced DAX", "Tabular cubes"]),
+              ("Excel", ["Advanced Excel", "Power Pivot", "Data models"]),
+              ("Data", ["SQL Server", "Oracle", "Dimensional models"]),
+              ("AI", ["Claude", "MCP servers", "Plugins and skills", "Machine learning basics"]),
+              ("Automation", ["Python", "PowerShell"]),
+              ("Web", ["HTML, CSS, JavaScript", "PHP with Laravel"]),
+              ("Teamwork", ["Azure DevOps", "Wrike", "Ticketing"]),
+              ("Languages", ["Italian, native", "English B2 reading and listening, B1 writing and speaking"])],
+    "arrows": ("Back", "Next"),
     "end_title": "Email me",
     "end_text": "For a project, a job offer or a question. A couple of lines is enough.",
     "copy": "Copy address", "copied": "Copied",
@@ -292,15 +297,51 @@ def checks(t):
             f'<th role="columnheader" scope="col">{database}</th></tr></thead><tbody role="rowgroup">{rows}</tbody></table>')
 
 
+def drawing(points, width, height, sun=(), extra="", name="", seed=9):
+    """Disegno a punti: sparsi all'inizio, ognuno va al suo posto quando il disegno entra nello schermo."""
+    draw = random.Random(seed)
+    dots = "".join(f'<circle class="dot{" sun" if i in sun else ""}" r="5.6" style="--a:{draw.uniform(0, width):.0f}px;'
+                   f'--b:{draw.uniform(0, height):.0f}px;--c:{x:.0f}px;--d:{y:.0f}px;--i:{i}"/>' for i, (x, y) in enumerate(points))
+    return f'<svg class="dots {name}" viewBox="-8 -8 {width + 16} {height + 16}" aria-hidden="true">{dots}{extra}</svg>'
+
+
+def job_drawings():
+    """I disegni delle quattro card: barre, tabelle collegate, archivio, lavoro che gira da solo. In giallo dove guardare."""
+    step, width, height = 18, 180, 126
+    grid = lambda cells: [(c * step, r * step) for c, r in cells]
+    bars = [(b * 3 + c, 7 - r) for b, h in enumerate([3, 5, 4, 8]) for r in range(h) for c in (0, 1)]
+    side = [(c, r) for c in (0, 1, 9, 10) for r in (0, 1, 2, 5, 6, 7)]
+    fact = [(c, r) for c in (4, 5, 6) for r in range(8)]
+    links = [(c, r) for r in (1, 6) for c in (2, 3, 7, 8)]
+    turn = lambda angle: (math.cos(angle), math.sin(angle))
+    front = [(81 * x, 18 * math.sqrt(1 - x * x)) for x in (.985, .86, .66, .44, .22, 0, -.22, -.44, -.66, -.86, -.985)]     # a distanze uguali
+    drum = [(90 + x, 20 + y) for x, y in front] + [(90 + x, 20 - y) for x, y in front[1:-1]]
+    for top in (56, 92):
+        drum += [(90 + x, top + y) for x, y in front]
+    ring = [(63 + 57 * x, 63 + 57 * y) for x, y in (turn(math.tau * (k - 5) / 20) for k in range(20))]
+    return [drawing(grid(bars), width, height, sun=range(len(bars) - 16, len(bars)), seed=4),
+            drawing(grid(side + fact + links), width, height, sun=range(len(side + fact), len(side + fact + links)), seed=6),
+            drawing(drum, width, height, sun=[len(drum) - 17], seed=2),
+            drawing(ring, width, height, extra='<circle class="runner sun" cx="63" cy="6" r="11"/>', seed=5)]
+
+
+def rail(kind, label, inner):
+    """Card da scorrere di lato: con il dito, trascinando con il mouse, con le frecce."""
+    return f'<div class="rail {kind}" role="group" aria-label="{label}" tabindex="0">{inner}</div>'
+
+
+def arrows(t):
+    chevron = "".join(f'<circle cx="{x}" cy="{y}" r="2.1"/>' for x, y in ((9, 4), (13, 8), (17, 12), (13, 16), (9, 20)))
+    return '<div class="arrows" hidden>' + "".join(
+        f'<button type="button" aria-label="{name}"><svg viewBox="0 0 24 24" aria-hidden="true">{chevron}</svg></button>' for name in t["arrows"]) + "</div>"
+
+
 def bubble():
-    """Fumetto dei contatti: i punti sparsi si mettono in fila nel contorno, i tre al centro aspettano una risposta."""
-    draw = random.Random(9)
+    """Fumetto dei contatti: i punti si mettono in fila nel contorno, i tre al centro aspettano una risposta."""
     outline = ([(x, 0) for x in range(1, 14)] + [(14, y) for y in range(1, 9)] + [(x, 9) for x in range(13, 5, -1)]
                + [(5, 10), (4, 11), (3, 12), (3, 11), (3, 10)] + [(x, 9) for x in range(3, 0, -1)] + [(0, y) for y in range(8, 0, -1)])
-    dots = "".join(f'<circle class="dot" r="5.6" style="--a:{draw.uniform(0, 224):.0f}px;--b:{draw.uniform(0, 200):.0f}px;'
-                   f'--c:{x * 16}px;--d:{y * 16}px;--i:{i}"/>' for i, (x, y) in enumerate(outline))
     waiting = "".join(f'<circle class="wait" cx="{x * 16}" cy="72" r="10.5" style="--i:{i}"/>' for i, x in enumerate([4, 7, 10]))
-    return f'<svg class="bubble" viewBox="-8 -8 240 208" aria-hidden="true">{dots}{waiting}</svg>'
+    return drawing([(x * 16, y * 16) for x, y in outline], 224, 192, extra=waiting, name="bubble")
 
 
 def number(value, t):
@@ -327,8 +368,10 @@ def page(lang):
     keys = "".join('<p class="key">' + (k if isinstance(k, str) else "".join(f'<span><i class="{c}"></i>{v}</span>' for c, v in k))
                    + "</p>" for k in t["keys"])
     steps = "".join(f'<article class="scene step"><div class="copy"><h2>{h}</h2><p>{p}</p></div></article>' for h, p in t["steps"])
-    jobs = "".join(f"<li><h3>{h}</h3><p>{d}</p></li>" for h, d in t["do"])
-    facts = "".join(f"<div><dt>{h}</dt><dd>{d}</dd></div>" for h, d in t["facts"])
+    jobs = "".join(f'<li class="card" style="--n:{i}">{art}<div><h3>{h}</h3><p>{d}</p></div></li>'
+                   for i, (art, (h, d)) in enumerate(zip(job_drawings(), t["do"])))
+    tools = "".join(f'<div class="card" style="--n:{i}"><dt>{h}</dt>{"".join(f"<dd>{name}</dd>" for name in names)}</div>'
+                    for i, (h, names) in enumerate(t["tools"]))
     paragraphs = lambda texts: "".join(f"<p>{p}</p>" for p in texts)
     person = json.dumps({"@context": "https://schema.org", "@type": "Person", "name": "Diego Vianello", "jobTitle": t["job"],
                          "url": BASE, "image": f"{BASE}assets/diego.webp", "email": f"mailto:{MAIL}", "sameAs": [LINKEDIN, "https://github.com/DiegoV-code"],
@@ -394,11 +437,16 @@ def page(lang):
 </div>
 </section>
 <section class="work" id="{services}">
-<div class="wrap"><h2>{t["do_title"]}</h2><ul>{jobs}</ul></div>
+<div class="wrap head"><h2>{t["do_title"]}</h2>{arrows(t)}</div>
+{rail("jobs", t["do_title"], f"<ul>{jobs}</ul>")}
 </section>
 <section class="me" id="{about}">
-<div class="wrap"><img src="{root}assets/diego.webp" width="840" height="941" loading="lazy" alt="Diego Vianello">
-<div><h2>{t["me_title"]}</h2>{paragraphs(t["me"])}<dl>{facts}</dl></div></div>
+<div class="wrap who"><img src="{root}assets/diego.webp" width="840" height="941" loading="lazy" alt="Diego Vianello">
+<div><h2>{t["me_title"]}</h2>{paragraphs(t["me"])}</div></div>
+<div class="tools">
+<div class="wrap head"><h3>{t["tools_title"]}</h3>{arrows(t)}</div>
+{rail("names", t["tools_title"], f"<dl>{tools}</dl>")}
+</div>
 </section>
 </main>
 <footer class="end" id="contact">

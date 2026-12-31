@@ -437,10 +437,60 @@
     dialog.addEventListener("click", event => { if (event.target !== large) close(); });
   }
 
+  /* ---------- Card da scorrere ---------- */
+
+  function rail(strip) {
+    const cards = $$(".card", strip), arrows = $(".arrows", strip.parentElement), [back, next] = $$("button", arrows);
+    const far = () => strip.scrollWidth - strip.clientWidth, pitch = () => cards[1].offsetLeft - cards[0].offsetLeft;
+    const go = left => strip.scrollTo({ left: Math.round(left / pitch()) * pitch(), behavior: calm ? "instant" : "smooth" });
+    const step = side => go(strip.scrollLeft + side * pitch() * Math.max(1, Math.floor((strip.clientWidth - 2 * cards[0].offsetLeft) / pitch())));
+
+    const update = () => {
+      arrows.hidden = far() < 2;
+      strip.classList.toggle("long", far() > 1);
+      back.setAttribute("aria-disabled", strip.scrollLeft < 2);
+      next.setAttribute("aria-disabled", strip.scrollLeft > far() - 2);
+    };
+    back.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    strip.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(strip);
+
+    // Con il mouse si trascina; lasciando, si ferma sulla card più vicina
+    let from = null, speed = 0, last = 0;
+    strip.addEventListener("mousedown", event => { if (event.button === 0) event.preventDefault(); });
+    strip.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "mouse" || event.button !== 0 || far() < 2) return;
+      from = { x: event.clientX, left: strip.scrollLeft }; speed = 0; last = event.clientX;
+      strip.setPointerCapture(event.pointerId); strip.classList.add("drag");
+    });
+    strip.addEventListener("pointermove", event => {
+      if (!from) return;
+      strip.scrollLeft = from.left + from.x - event.clientX;
+      speed = .6 * speed + .4 * (last - event.clientX); last = event.clientX;
+    });
+    const drop = event => {
+      if (!from) return;
+      strip.classList.remove("drag");
+      if (Math.abs(from.x - event.clientX) > 4) go(strip.scrollLeft + speed * 14);
+      from = null;
+    };
+    strip.addEventListener("pointerup", drop);
+    strip.addEventListener("pointercancel", drop);
+  }
+
   /* ---------- Dettagli ---------- */
 
   function details() {
-    $$(".panels, .checks, .bubble").forEach(el => ScrollTrigger.create({ trigger: el, start: "top 62%", once: true, onEnter: () => el.classList.add("in") }));
+    const enter = (selector, start) => $$(selector).forEach(el => ScrollTrigger.create({ trigger: el, start, once: true, onEnter: () => el.classList.add("in") }));
+    enter(".panels, .checks", "top 62%");
+    enter(".rail", "top 82%");
+
+    // I disegni si compongono quando si vedono, anche quelli che arrivano scorrendo le card
+    const seen = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+      if (isIntersecting) { target.classList.add("in"); seen.unobserve(target); }
+    }), { threshold: .45, rootMargin: "0px 0px -12% 0px" });
+    $$(".dots").forEach(el => seen.observe(el));
 
     const copy = $("[data-copy]");
     if (navigator.clipboard) {
@@ -458,6 +508,7 @@
   header();
   menu();
   $$(".gallery").forEach(gallery);
+  $$(".rail").forEach(rail);
   zoom();
   details();
   window.siteReady = true;

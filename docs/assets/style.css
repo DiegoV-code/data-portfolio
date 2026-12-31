@@ -131,7 +131,7 @@ a { color: inherit; }
 .tabs button:focus-visible { outline-offset: -1px; border-radius: 99px; }
 .pill { position: absolute; left: 0; top: 0; border-radius: 99px; background: var(--sun); }
 .panel { margin-top: 3.5rem; }
-.js .panels { display: grid; overflow: clip; overflow-clip-margin: 5rem; }
+.js .panels { display: grid; }
 .js .panel { grid-area: 1 / 1; min-width: 0; margin: 0; display: grid; grid-template-rows: 1fr auto; align-items: end; visibility: hidden; }
 .js .panel.on { visibility: visible; }
 .js .panel h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

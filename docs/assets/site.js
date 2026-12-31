@@ -399,7 +399,7 @@
         .to($(".answer", old), { opacity: 0, duration: .15 }, 0)
         .fromTo($(".answer", next), { opacity: 0, x: 24 * side }, { opacity: 1, x: 0, duration: .45, ease: "power2.out" }, .12)
         .fromTo($(".shot", next), { clipPath: hidden }, { clipPath: "inset(-5rem 0% -8rem 0%)", duration: .65, ease: "power3.inOut" }, 0)
-        .to($(".shot", old), { x: -36 * side, duration: .65, ease: "power3.inOut" }, 0);
+        .to($(".shot", old), { x: -28 * side, duration: .65, ease: "power3.inOut" }, 0);
     }
 
     tabs.forEach((tab, i) => tab.addEventListener("click", () => open(i)));

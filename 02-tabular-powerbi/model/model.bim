@@ -552,10 +552,10 @@
           },
           {
             "name": "Fatturato anno precedente",
-            "expression": "CALCULATE ( [Fatturato netto], SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( Data[Data] ), KEEPFILTERS ( Data[ConVendite] = TRUE () ) ) ) )",
+            "expression": "IF ( HASONEVALUE ( Data[Anno] ), CALCULATE ( [Fatturato netto], SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( Data[Data] ), KEEPFILTERS ( Data[ConVendite] = TRUE () ) ) ) ) )",
             "formatString": "#,##0",
             "displayFolder": "Tempo",
-            "description": "Stesso periodo dell'anno prima, solo fino all'ultima data venduta"
+            "description": "Stesso periodo dell'anno prima, fino all'ultima data venduta; vuota se sono selezionati più anni"
           },
           {
             "name": "Variazione % anno precedente",

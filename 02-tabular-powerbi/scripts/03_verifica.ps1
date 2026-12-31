@@ -35,6 +35,8 @@ Test-Measure 'Numero fatture' 'Numero fatture' "SELECT COUNT(DISTINCT s.InvoiceI
 Test-Measure 'Clienti attivi' 'Clienti attivi' "SELECT COUNT(DISTINCT c.CustomerID) $s"
 Test-Measure 'Fatturato 2015' 'Fatturato netto' "SELECT SUM(s.NetAmount) $s WHERE d.Year = 2015" 'Data[Anno] = 2015'
 Test-Measure 'Anno precedente nel 2016' 'Fatturato anno precedente' "SELECT SUM(s.NetAmount) $s WHERE d.Date BETWEEN '20150101' AND '20150531'" 'Data[Anno] = 2016'
+Test-Measure 'Anno precedente nel 2015' 'Fatturato anno precedente' "SELECT SUM(s.NetAmount) $s WHERE d.Year = 2014" 'Data[Anno] = 2015'
+Test-Value 'Anno precedente vuoto su piu anni' (Get-Dax 'EVALUATE ROW("v", IF(ISBLANK([Fatturato anno precedente]), 1, 0))') 1
 Test-Measure 'Da inizio anno, maggio 2016' 'Fatturato da inizio anno' "SELECT SUM(s.NetAmount) $s WHERE d.Year = 2016" 'Data[AnnoMese] = "2016-05"'
 Test-Measure 'Territorio Southwest' 'Fatturato netto' "SELECT SUM(s.NetAmount) $s WHERE c.SalesTerritory = 'Southwest'" 'Cliente[Territorio] = "Southwest"'
 Test-Measure 'Quantita ordinata' 'Quantità ordinata' 'SELECT SUM(CAST(Quantity AS bigint)) FROM rpt.Orders'

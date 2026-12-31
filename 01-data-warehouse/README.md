@@ -21,6 +21,18 @@ L'azienda (grossista di articoli da regalo) vuole rispondere a queste domande:
 
 La riga `-1` di ogni dimensione raccoglie i valori non trovati.
 
+```mermaid
+erDiagram
+    DT_Date ||--o{ FT_Sales : DateKey
+    DT_Customer ||--o{ FT_Sales : CustomerKey
+    DT_Product ||--o{ FT_Sales : ProductKey
+    DT_Salesperson ||--o{ FT_Sales : SalespersonKey
+    DT_Date ||--o{ FT_Orders : "OrderDateKey, ExpectedDeliveryDateKey"
+    DT_Customer ||--o{ FT_Orders : CustomerKey
+    DT_Product ||--o{ FT_Orders : ProductKey
+    DT_Salesperson ||--o{ FT_Orders : SalespersonKey
+```
+
 ## ETL incrementale
 
 `etl.Watermark` conserva, per ogni fatto, l'ultimo `LastEditedWhen` caricato.
@@ -28,7 +40,9 @@ La riga `-1` di ogni dimensione raccoglie i valori non trovati.
 inserisce le nuove e sposta il watermark nella stessa transazione.
 Le dimensioni sono piccole: lo staging le rilegge per intero.
 
-Limite noto: le righe cancellate nella sorgente non vengono rimosse dal data warehouse.
+Limiti noti: le righe cancellate nella sorgente non vengono rimosse dal data warehouse;
+l'incrementale si basa su `LastEditedWhen`, che chi modifica la sorgente deve aggiornare.
+Il calendario arriva al 2030.
 
 ## Come si esegue
 
@@ -36,6 +50,21 @@ Limite noto: le righe cancellate nella sorgente non vengono rimosse dal data war
 > quadratura con la sorgente a differenza zero. Una seconda esecuzione non ricarica righe.
 
 1. Ripristinare `WideWorldImporters-Full.bak` (`sql/00_restore.sql`, da adattare nei percorsi).
-2. Eseguire in ordine gli script da `01` a `05`.
+2. Eseguire in ordine gli script da `01` a `05` (con `sqlcmd` usare `-I`).
 3. `EXEC etl.usp_Load_All;`
-4. Controllare con `sql/06_checks.sql`.
+4. Controllare con `sql/06_checks.sql`: ogni differenza deve essere 0.
+
+## Prove
+
+`sql/07_test.sql` modifica la sorgente e verifica il risultato (va eseguito su una copia locale, poi si ripristina il backup):
+
+| # | Prova | Esito |
+|---|---|---|
+| 1 | Cambio di categoria: nuova versione del cliente, la vecchia chiusa a ieri | superata |
+| 2 | Secondo cambio nello stesso giorno: nessuna terza versione | superata |
+| 3 | Cambio del nome: sovrascritto su tutte le versioni | superata |
+| 4 | Nuova fattura sulla versione corrente, vendite passate invariate | superata |
+| 5 | Modifica di una riga: ricaricata solo quella | superata |
+| 6 | Modifica della testata: ricaricate le righe della fattura | superata |
+| 7 | Nessuna modifica: zero righe | superata |
+| 8 | Errore durante il caricamento: dati e watermark invariati | superata |

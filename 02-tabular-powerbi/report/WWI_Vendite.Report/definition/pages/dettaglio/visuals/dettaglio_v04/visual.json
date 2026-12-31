@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "dettaglio_v04",
   "position": {
-    "x": 16,
-    "y": 64,
+    "x": 912,
+    "y": 2,
     "z": 4000,
-    "width": 1248,
-    "height": 96,
+    "width": 170,
+    "height": 58,
     "tabOrder": 4000
   },
   "visual": {
-    "visualType": "multiRowCard",
+    "visualType": "slicer",
     "query": {
       "queryState": {
         "Values": {
@@ -20,95 +20,101 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Cliente"
+                      "Entity": "Calendario"
                     }
                   },
-                  "Property": "Cliente"
+                  "Property": "Anno"
                 }
               },
-              "queryRef": "Cliente.Cliente",
-              "nativeQueryRef": "Cliente"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Cliente"
-                    }
-                  },
-                  "Property": "Categoria"
-                }
-              },
-              "queryRef": "Cliente.Categoria",
-              "nativeQueryRef": "Categoria"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Cliente"
-                    }
-                  },
-                  "Property": "Città"
-                }
-              },
-              "queryRef": "Cliente.Città",
-              "nativeQueryRef": "Città"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Cliente"
-                    }
-                  },
-                  "Property": "Territorio"
-                }
-              },
-              "queryRef": "Cliente.Territorio",
-              "nativeQueryRef": "Territorio"
+              "queryRef": "Calendario.Anno",
+              "nativeQueryRef": "Anno",
+              "active": true
             }
           ]
         }
       }
     },
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "data": [
         {
           "properties": {
-            "show": {
+            "mode": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Cliente'"
+                  "Value": "'Dropdown'"
                 }
               }
             }
           }
         }
       ],
-      "subTitle": [
+      "general": [
         {
           "properties": {
-            "show": {
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "s",
+                    "Entity": "Calendario",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "s"
+                                }
+                              },
+                              "Property": "Anno"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "2015L"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "'Filtro Anno'"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "Anno",
+      "fieldChanges": true,
+      "filterChanges": true
     },
     "drillFilterOtherVisuals": true
   }

@@ -11,7 +11,7 @@
         {
           "location": {
             "x": 377.75699794423758,
-            "y": 300.12655686186713
+            "y": 450.18983529280069
           },
           "nodeIndex": "Ordini",
           "size": {
@@ -23,7 +23,7 @@
         {
           "location": {
             "x": 425.66036938723369,
-            "y": 650.21416129997556
+            "y": 800.27743973090912
           },
           "nodeIndex": "Vendite",
           "size": {
@@ -35,7 +35,7 @@
         {
           "location": {
             "x": 50,
-            "y": 650.10050368754264
+            "y": 800.16378211847621
           },
           "nodeIndex": "Cliente",
           "size": {
@@ -46,20 +46,8 @@
         },
         {
           "location": {
-            "x": 602.65053671941632,
-            "y": -50
-          },
-          "nodeIndex": "Data",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
             "x": 203.8458187656941,
-            "y": 1000.3392888485323
+            "y": 1150.402567279466
           },
           "nodeIndex": "Prodotto",
           "size": {
@@ -71,11 +59,47 @@
         {
           "location": {
             "x": 758.7379813638712,
-            "y": 300.22407805597811
+            "y": 450.28735648691168
           },
           "nodeIndex": "Venditore",
           "size": {
             "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 992.7379813638712,
+            "y": 486.16964442426615
+          },
+          "nodeIndex": "Calendario",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1276.7379813638713,
+            "y": 572.16964442426615
+          },
+          "nodeIndex": "Confronto temporale",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1560.7379813638713,
+            "y": 572.16964442426615
+          },
+          "nodeIndex": "Sicurezza",
+          "size": {
+            "height": 128,
             "width": 234
           },
           "zIndex": 0

@@ -9,6 +9,15 @@
         "page": "2.4.0"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "WWI_Vendite.json",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "report": "3.5.0",
+        "page": "2.4.0"
+      },
+      "type": "RegisteredResources"
     }
   },
   "objects": {
@@ -37,6 +46,17 @@
           "type": "BaseTheme"
         }
       ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "WWI_Vendite.json",
+          "path": "WWI_Vendite.json",
+          "type": "CustomTheme"
+        }
+      ]
     }
   ],
   "settings": {
@@ -55,7 +75,7 @@
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "Data"
+                "Entity": "Calendario"
               }
             },
             "Property": "ConVendite"
@@ -67,8 +87,8 @@
           "Version": 2,
           "From": [
             {
-              "Name": "d",
-              "Entity": "Data",
+              "Name": "c",
+              "Entity": "Calendario",
               "Type": 0
             }
           ],
@@ -81,7 +101,7 @@
                       "Column": {
                         "Expression": {
                           "SourceRef": {
-                            "Source": "d"
+                            "Source": "c"
                           }
                         },
                         "Property": "ConVendite"

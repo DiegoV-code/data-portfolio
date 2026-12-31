@@ -3,10 +3,10 @@
   "name": "venditori_v01",
   "position": {
     "x": 16,
-    "y": 8,
+    "y": 0,
     "z": 1000,
-    "width": 760,
-    "height": 48,
+    "width": 292,
+    "height": 38,
     "tabOrder": 1000
   },
   "visual": {
@@ -21,8 +21,9 @@
                   {
                     "value": "Venditori",
                     "textStyle": {
-                      "fontSize": "20pt",
-                      "fontWeight": "bold"
+                      "fontSize": "18pt",
+                      "fontWeight": "bold",
+                      "color": "#1F2937"
                     }
                   }
                 ]
@@ -31,6 +32,22 @@
           }
         }
       ]
-    }
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
   }
 }

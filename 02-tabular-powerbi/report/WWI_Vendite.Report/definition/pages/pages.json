@@ -3,8 +3,9 @@
   "pageOrder": [
     "sintesi",
     "prodotti",
+    "clienti",
     "venditori",
-    "ordini",
+    "consegne",
     "dettaglio"
   ],
   "activePageName": "sintesi"

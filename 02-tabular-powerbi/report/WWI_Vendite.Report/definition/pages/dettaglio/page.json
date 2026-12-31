@@ -1,10 +1,37 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
   "name": "dettaglio",
   "displayName": "Dettaglio cliente",
   "displayOption": "FitToPage",
   "height": 720,
   "width": 1280,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F4F6'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
   "filterConfig": {
     "filters": [
       {
@@ -30,19 +57,8 @@
     "parameters": [
       {
         "name": "parCliente",
-        "boundFilter": "dtCliente",
-        "fieldExpr": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Cliente"
-              }
-            },
-            "Property": "Cliente"
-          }
-        }
+        "boundFilter": "dtCliente"
       }
     ]
-  },
-  "visibility": "HiddenInViewMode"
+  }
 }

@@ -1,0 +1,815 @@
+{
+  "name": "WWI_Vendite",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "it-IT",
+    "discourageImplicitMeasures": true,
+    "dataSources": [
+      {
+        "type": "structured",
+        "name": "WWI_DWH",
+        "connectionDetails": {
+          "protocol": "tds",
+          "address": {
+            "server": "localhost",
+            "database": "WWI_DWH"
+          }
+        },
+        "credential": {
+          "AuthenticationKind": "ServiceAccount",
+          "kind": "SQLServer",
+          "path": "localhost;WWI_DWH",
+          "EncryptConnection": false
+        }
+      }
+    ],
+    "tables": [
+      {
+        "name": "Data",
+        "dataCategory": "Time",
+        "description": "Calendario, un giorno per riga",
+        "partitions": [
+          {
+            "name": "Data",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Origine = #\"WWI_DWH\",",
+                "    Vista = Origine{[Schema=\"rpt\",Item=\"Date\"]}[Data]",
+                "in",
+                "    Vista"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "ChiaveData",
+            "dataType": "int64",
+            "sourceColumn": "DateKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Data",
+            "dataType": "dateTime",
+            "sourceColumn": "Date",
+            "summarizeBy": "none",
+            "formatString": "dd/MM/yyyy",
+            "isKey": true
+          },
+          {
+            "name": "Anno",
+            "dataType": "int64",
+            "sourceColumn": "Year",
+            "summarizeBy": "none",
+            "formatString": "0"
+          },
+          {
+            "name": "NumeroTrimestre",
+            "dataType": "int64",
+            "sourceColumn": "Quarter",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "NumeroMese",
+            "dataType": "int64",
+            "sourceColumn": "Month",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Mese",
+            "dataType": "string",
+            "sourceColumn": "MonthName",
+            "summarizeBy": "none",
+            "sortByColumn": "NumeroMese"
+          },
+          {
+            "name": "AnnoMese",
+            "dataType": "string",
+            "sourceColumn": "YearMonth",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "GiornoSettimana",
+            "dataType": "int64",
+            "sourceColumn": "WeekDayNumber",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Fine settimana",
+            "dataType": "boolean",
+            "sourceColumn": "IsWeekend",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Trimestre",
+            "dataType": "string",
+            "expression": "\"T\" & [NumeroTrimestre]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "ConVendite",
+            "dataType": "boolean",
+            "expression": "[ChiaveData] <= MAX ( Vendite[ChiaveData] )",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Calendario",
+            "levels": [
+              {
+                "name": "Anno",
+                "ordinal": 0,
+                "column": "Anno"
+              },
+              {
+                "name": "Trimestre",
+                "ordinal": 1,
+                "column": "Trimestre"
+              },
+              {
+                "name": "Mese",
+                "ordinal": 2,
+                "column": "Mese"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Cliente",
+        "description": "Clienti con storico (SCD 2): una riga per versione",
+        "partitions": [
+          {
+            "name": "Cliente",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Origine = #\"WWI_DWH\",",
+                "    Vista = Origine{[Schema=\"rpt\",Item=\"Customer\"]}[Data]",
+                "in",
+                "    Vista"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "ChiaveCliente",
+            "dataType": "int64",
+            "sourceColumn": "CustomerKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "CodiceCliente",
+            "dataType": "int64",
+            "sourceColumn": "CustomerID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Cliente",
+            "dataType": "string",
+            "sourceColumn": "CustomerName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Categoria",
+            "dataType": "string",
+            "sourceColumn": "CategoryName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Gruppo d'acquisto",
+            "dataType": "string",
+            "sourceColumn": "BuyingGroupName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Città",
+            "dataType": "string",
+            "sourceColumn": "CityName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Stato",
+            "dataType": "string",
+            "sourceColumn": "StateProvinceName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Territorio",
+            "dataType": "string",
+            "sourceColumn": "SalesTerritory",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Paese",
+            "dataType": "string",
+            "sourceColumn": "CountryName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Valido dal",
+            "dataType": "dateTime",
+            "sourceColumn": "ValidFrom",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Valido al",
+            "dataType": "dateTime",
+            "sourceColumn": "ValidTo",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Versione corrente",
+            "dataType": "boolean",
+            "sourceColumn": "IsCurrent",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "hierarchies": [
+          {
+            "name": "Geografia",
+            "levels": [
+              {
+                "name": "Territorio",
+                "ordinal": 0,
+                "column": "Territorio"
+              },
+              {
+                "name": "Stato",
+                "ordinal": 1,
+                "column": "Stato"
+              },
+              {
+                "name": "Città",
+                "ordinal": 2,
+                "column": "Città"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Prodotto",
+        "description": "Articoli venduti",
+        "partitions": [
+          {
+            "name": "Prodotto",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Origine = #\"WWI_DWH\",",
+                "    Vista = Origine{[Schema=\"rpt\",Item=\"Product\"]}[Data]",
+                "in",
+                "    Vista"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "ChiaveProdotto",
+            "dataType": "int64",
+            "sourceColumn": "ProductKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "CodiceArticolo",
+            "dataType": "int64",
+            "sourceColumn": "StockItemID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Prodotto",
+            "dataType": "string",
+            "sourceColumn": "ProductName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Colore",
+            "dataType": "string",
+            "sourceColumn": "Color",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Marca",
+            "dataType": "string",
+            "sourceColumn": "Brand",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Taglia",
+            "dataType": "string",
+            "sourceColumn": "Size",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Fornitore",
+            "dataType": "string",
+            "sourceColumn": "SupplierName",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Prezzo di listino",
+            "dataType": "decimal",
+            "sourceColumn": "ListPrice",
+            "summarizeBy": "none",
+            "formatString": "#,##0.00"
+          }
+        ]
+      },
+      {
+        "name": "Venditore",
+        "partitions": [
+          {
+            "name": "Venditore",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Origine = #\"WWI_DWH\",",
+                "    Vista = Origine{[Schema=\"rpt\",Item=\"Salesperson\"]}[Data]",
+                "in",
+                "    Vista"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "ChiaveVenditore",
+            "dataType": "int64",
+            "sourceColumn": "SalespersonKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "CodicePersona",
+            "dataType": "int64",
+            "sourceColumn": "PersonID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Venditore",
+            "dataType": "string",
+            "sourceColumn": "FullName",
+            "summarizeBy": "none"
+          }
+        ]
+      },
+      {
+        "name": "Vendite",
+        "description": "Una riga per riga di fattura",
+        "partitions": [
+          {
+            "name": "Vendite",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Origine = #\"WWI_DWH\",",
+                "    Vista = Origine{[Schema=\"rpt\",Item=\"Sales\"]}[Data]",
+                "in",
+                "    Vista"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "RigaFattura",
+            "dataType": "int64",
+            "sourceColumn": "InvoiceLineID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Fattura",
+            "dataType": "int64",
+            "sourceColumn": "InvoiceID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveData",
+            "dataType": "int64",
+            "sourceColumn": "DateKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveCliente",
+            "dataType": "int64",
+            "sourceColumn": "CustomerKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveProdotto",
+            "dataType": "int64",
+            "sourceColumn": "ProductKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveVenditore",
+            "dataType": "int64",
+            "sourceColumn": "SalespersonKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Quantità",
+            "dataType": "int64",
+            "sourceColumn": "Quantity",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Prezzo unitario",
+            "dataType": "decimal",
+            "sourceColumn": "UnitPrice",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Imposta",
+            "dataType": "decimal",
+            "sourceColumn": "TaxAmount",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Totale",
+            "dataType": "decimal",
+            "sourceColumn": "TotalAmount",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Utile",
+            "dataType": "decimal",
+            "sourceColumn": "Profit",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Netto",
+            "dataType": "decimal",
+            "sourceColumn": "NetAmount",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Fatturato netto",
+            "expression": "SUM ( Vendite[Netto] )",
+            "formatString": "#,##0",
+            "displayFolder": "Vendite",
+            "description": "Vendite al netto dell'imposta"
+          },
+          {
+            "name": "Imposta totale",
+            "expression": "SUM ( Vendite[Imposta] )",
+            "formatString": "#,##0",
+            "displayFolder": "Vendite",
+            "description": "Imposta fatturata"
+          },
+          {
+            "name": "Fatturato lordo",
+            "expression": "SUM ( Vendite[Totale] )",
+            "formatString": "#,##0",
+            "displayFolder": "Vendite",
+            "description": "Vendite imposta inclusa"
+          },
+          {
+            "name": "Margine",
+            "expression": "SUM ( Vendite[Utile] )",
+            "formatString": "#,##0",
+            "displayFolder": "Vendite",
+            "description": "Utile sulle righe di fattura"
+          },
+          {
+            "name": "Margine %",
+            "expression": "DIVIDE ( [Margine], [Fatturato netto] )",
+            "formatString": "0.0%",
+            "displayFolder": "Vendite",
+            "description": "Margine sul fatturato netto"
+          },
+          {
+            "name": "Quantità venduta",
+            "expression": "SUM ( Vendite[Quantità] )",
+            "formatString": "#,##0",
+            "displayFolder": "Vendite",
+            "description": "Pezzi fatturati"
+          },
+          {
+            "name": "Numero fatture",
+            "expression": "DISTINCTCOUNT ( Vendite[Fattura] )",
+            "formatString": "#,##0",
+            "displayFolder": "Vendite",
+            "description": "Fatture emesse"
+          },
+          {
+            "name": "Valore medio fattura",
+            "expression": "DIVIDE ( [Fatturato netto], [Numero fatture] )",
+            "formatString": "#,##0",
+            "displayFolder": "Vendite",
+            "description": "Fatturato netto per fattura"
+          },
+          {
+            "name": "Fatturato da inizio anno",
+            "expression": "TOTALYTD ( [Fatturato netto], Data[Data] )",
+            "formatString": "#,##0",
+            "displayFolder": "Tempo",
+            "description": "Progressivo annuo"
+          },
+          {
+            "name": "Fatturato anno precedente",
+            "expression": "CALCULATE ( [Fatturato netto], SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( Data[Data] ), KEEPFILTERS ( Data[ConVendite] = TRUE () ) ) ) )",
+            "formatString": "#,##0",
+            "displayFolder": "Tempo",
+            "description": "Stesso periodo dell'anno prima, solo fino all'ultima data venduta"
+          },
+          {
+            "name": "Variazione % anno precedente",
+            "expression": "VAR Prec = [Fatturato anno precedente] RETURN IF ( NOT ISBLANK ( [Fatturato netto] ), DIVIDE ( [Fatturato netto] - Prec, Prec ) )",
+            "formatString": "+0.0%;-0.0%;0.0%",
+            "displayFolder": "Tempo",
+            "description": "Crescita sullo stesso periodo"
+          },
+          {
+            "name": "Clienti attivi",
+            "expression": "CALCULATE ( DISTINCTCOUNT ( Cliente[CodiceCliente] ), Vendite )",
+            "formatString": "#,##0",
+            "displayFolder": "Analisi",
+            "description": "Clienti con almeno una vendita"
+          },
+          {
+            "name": "Quota sul totale",
+            "expression": "DIVIDE ( [Fatturato netto], CALCULATE ( [Fatturato netto], ALLSELECTED () ) )",
+            "formatString": "0.0%",
+            "displayFolder": "Analisi",
+            "description": "Peso sul totale selezionato"
+          },
+          {
+            "name": "Classifica prodotto",
+            "expression": "IF ( HASONEVALUE ( Prodotto[Prodotto] ) && NOT ISBLANK ( [Fatturato netto] ), RANKX ( ALLSELECTED ( Prodotto[Prodotto] ), [Fatturato netto] ) )",
+            "formatString": "0",
+            "displayFolder": "Analisi",
+            "description": "Posizione per fatturato"
+          }
+        ]
+      },
+      {
+        "name": "Ordini",
+        "description": "Una riga per riga d'ordine",
+        "partitions": [
+          {
+            "name": "Ordini",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Origine = #\"WWI_DWH\",",
+                "    Vista = Origine{[Schema=\"rpt\",Item=\"Orders\"]}[Data]",
+                "in",
+                "    Vista"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "name": "RigaOrdine",
+            "dataType": "int64",
+            "sourceColumn": "OrderLineID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Ordine",
+            "dataType": "int64",
+            "sourceColumn": "OrderID",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveData",
+            "dataType": "int64",
+            "sourceColumn": "OrderDateKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveConsegna",
+            "dataType": "int64",
+            "sourceColumn": "ExpectedDeliveryDateKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveCliente",
+            "dataType": "int64",
+            "sourceColumn": "CustomerKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveProdotto",
+            "dataType": "int64",
+            "sourceColumn": "ProductKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "ChiaveVenditore",
+            "dataType": "int64",
+            "sourceColumn": "SalespersonKey",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Quantità",
+            "dataType": "int64",
+            "sourceColumn": "Quantity",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Prelevata",
+            "dataType": "int64",
+            "sourceColumn": "PickedQuantity",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "name": "Prezzo unitario",
+            "dataType": "decimal",
+            "sourceColumn": "UnitPrice",
+            "summarizeBy": "none",
+            "isHidden": true
+          },
+          {
+            "type": "calculated",
+            "name": "GiorniConsegna",
+            "dataType": "int64",
+            "expression": "DATEDIFF ( DATE ( INT ( [ChiaveData] / 10000 ), MOD ( INT ( [ChiaveData] / 100 ), 100 ), MOD ( [ChiaveData], 100 ) ), DATE ( INT ( [ChiaveConsegna] / 10000 ), MOD ( INT ( [ChiaveConsegna] / 100 ), 100 ), MOD ( [ChiaveConsegna], 100 ) ), DAY )",
+            "summarizeBy": "none",
+            "isHidden": true
+          }
+        ],
+        "measures": [
+          {
+            "name": "Quantità ordinata",
+            "expression": "SUM ( Ordini[Quantità] )",
+            "formatString": "#,##0",
+            "displayFolder": "Ordini",
+            "description": "Pezzi ordinati"
+          },
+          {
+            "name": "Quantità prelevata",
+            "expression": "SUM ( Ordini[Prelevata] )",
+            "formatString": "#,##0",
+            "displayFolder": "Ordini",
+            "description": "Pezzi prelevati dal magazzino"
+          },
+          {
+            "name": "% prelevata",
+            "expression": "DIVIDE ( [Quantità prelevata], [Quantità ordinata] )",
+            "formatString": "0.0%",
+            "displayFolder": "Ordini",
+            "description": "Quota dell'ordinato già prelevata"
+          },
+          {
+            "name": "Numero ordini",
+            "expression": "DISTINCTCOUNT ( Ordini[Ordine] )",
+            "formatString": "#,##0",
+            "displayFolder": "Ordini",
+            "description": "Ordini ricevuti"
+          },
+          {
+            "name": "Giorni medi alla consegna prevista",
+            "expression": "AVERAGE ( Ordini[GiorniConsegna] )",
+            "formatString": "0.00",
+            "displayFolder": "Ordini",
+            "description": "Media per riga d'ordine"
+          },
+          {
+            "name": "Quantità in consegna prevista",
+            "expression": "CALCULATE ( [Quantità ordinata], USERELATIONSHIP ( Ordini[ChiaveConsegna], Data[ChiaveData] ) )",
+            "formatString": "#,##0",
+            "displayFolder": "Ordini",
+            "description": "Pezzi per data di consegna prevista"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Vendite_ChiaveData_Data",
+        "fromTable": "Vendite",
+        "fromColumn": "ChiaveData",
+        "toTable": "Data",
+        "toColumn": "ChiaveData"
+      },
+      {
+        "name": "Vendite_ChiaveCliente_Cliente",
+        "fromTable": "Vendite",
+        "fromColumn": "ChiaveCliente",
+        "toTable": "Cliente",
+        "toColumn": "ChiaveCliente"
+      },
+      {
+        "name": "Vendite_ChiaveProdotto_Prodotto",
+        "fromTable": "Vendite",
+        "fromColumn": "ChiaveProdotto",
+        "toTable": "Prodotto",
+        "toColumn": "ChiaveProdotto"
+      },
+      {
+        "name": "Vendite_ChiaveVenditore_Venditore",
+        "fromTable": "Vendite",
+        "fromColumn": "ChiaveVenditore",
+        "toTable": "Venditore",
+        "toColumn": "ChiaveVenditore"
+      },
+      {
+        "name": "Ordini_ChiaveData_Data",
+        "fromTable": "Ordini",
+        "fromColumn": "ChiaveData",
+        "toTable": "Data",
+        "toColumn": "ChiaveData"
+      },
+      {
+        "name": "Ordini_ChiaveCliente_Cliente",
+        "fromTable": "Ordini",
+        "fromColumn": "ChiaveCliente",
+        "toTable": "Cliente",
+        "toColumn": "ChiaveCliente"
+      },
+      {
+        "name": "Ordini_ChiaveProdotto_Prodotto",
+        "fromTable": "Ordini",
+        "fromColumn": "ChiaveProdotto",
+        "toTable": "Prodotto",
+        "toColumn": "ChiaveProdotto"
+      },
+      {
+        "name": "Ordini_ChiaveVenditore_Venditore",
+        "fromTable": "Ordini",
+        "fromColumn": "ChiaveVenditore",
+        "toTable": "Venditore",
+        "toColumn": "ChiaveVenditore"
+      },
+      {
+        "name": "Ordini_ChiaveConsegna_Data",
+        "fromTable": "Ordini",
+        "fromColumn": "ChiaveConsegna",
+        "toTable": "Data",
+        "toColumn": "ChiaveData",
+        "isActive": false
+      }
+    ],
+    "roles": [
+      {
+        "name": "Territorio Southwest",
+        "description": "Esempio di sicurezza a livello di riga",
+        "modelPermission": "read",
+        "tablePermissions": [
+          {
+            "name": "Cliente",
+            "filterExpression": "Cliente[Territorio] = \"Southwest\""
+          }
+        ]
+      }
+    ]
+  }
+}

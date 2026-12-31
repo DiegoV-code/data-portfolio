@@ -35,4 +35,9 @@ Ogni numero è controllabile con uno script del repository:
 
 La prima e la seconda riga girano anche in GitHub Actions, su SQL Server per Linux.
 
+## Il sito
+
+La pagina che presenta questi lavori, in italiano e in inglese, è HTML statico: i sorgenti stanno in [`site/`](site/) e
+`python site/build.py` la genera in [`docs/`](docs/).
+
 I dati sono di esempio: non descrivono aziende o persone reali.

@@ -33,9 +33,11 @@ SELECT f.OrderLineID, f.OrderID, f.OrderDateKey, f.ExpectedDeliveryDateKey, f.Pi
        IIF(f.InvoiceDateKey IS NULL, 0, 1)          AS IsInvoiced,
        IIF(f.DeliveryDateKey IS NULL, 0, 1)         AS IsDelivered,
        IIF(f.DeliveryDateKey <= f.ExpectedDeliveryDateKey, 1, 0) AS IsOnTime,   -- 0 anche se non consegnata
-       DATEDIFF(day, od.[Date], dd.[Date])          AS DaysToDelivery
+       DATEDIFF(day, od.[Date], dd.[Date])          AS DaysToDelivery,
+       DATEDIFF(day, ed.[Date], dd.[Date])          AS DaysLate          -- negativo se in anticipo
 FROM dw.FT_Orders AS f
 JOIN dw.DT_Date AS od ON od.DateKey = f.OrderDateKey
+JOIN dw.DT_Date AS ed ON ed.DateKey = f.ExpectedDeliveryDateKey
 LEFT JOIN dw.DT_Date AS dd ON dd.DateKey = f.DeliveryDateKey;
 GO
 CREATE OR ALTER VIEW rpt.SecurityUserTerritory AS

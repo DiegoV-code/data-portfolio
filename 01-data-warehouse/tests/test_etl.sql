@@ -165,7 +165,7 @@ SELECT TOP (1) @orderInvoice, CustomerID, BillToCustomerID, @order, DeliveryMeth
 FROM [$(SourceDb)].Sales.Invoices WHERE CustomerID = @orderCust ORDER BY InvoiceID;
 EXEC etl.usp_Load_All @LookbackMinutes = 0;
 IF EXISTS (SELECT 1 FROM rpt.Orders WHERE OrderID = @order
-           AND (IsInvoiced = 0 OR IsDelivered = 0 OR IsOnTime = 1 OR DeliveryDateKey <> @todayKey))
+           AND (IsInvoiced = 0 OR IsDelivered = 0 OR IsOnTime = 1 OR DeliveryDateKey <> @todayKey OR ISNULL(DaysLate, 0) <= 0))
     THROW 50011, 'Test 11: fattura e consegna non riportate sull''ordine', 1;
 DELETE [$(SourceDb)].Sales.Invoices WHERE InvoiceID = @orderInvoice;
 EXEC etl.usp_Load_All @LookbackMinutes = 0;

@@ -174,6 +174,7 @@ Ordini per i consumatori: dw.FT_Orders con gli indicatori di evasione e consegna
 | IsDelivered | int | 1 se la consegna è confermata. |
 | IsOnTime | int | 1 se consegnata entro la data prevista. Vale 0 anche se non consegnata: si legge insieme a IsDelivered. |
 | DaysToDelivery | int | Giorni tra ordine e consegna confermata; vuoto se non consegnata. |
+| DaysLate | int | Giorni tra consegna prevista e confermata (negativo se in anticipo); vuoto se non consegnata. |
 
 ## rpt.Sales
 

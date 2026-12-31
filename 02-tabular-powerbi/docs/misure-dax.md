@@ -209,6 +209,7 @@ Prodotti per l'80% del fatturato =
 
 | Misura | Descrizione |
 |---|---|
+| Cliente selezionato | Nome mostrato nella pagina di dettaglio |
 | Aggiornato al | Ultima data di vendita caricata |
 | Etichetta fatturato | Testo di confronto per la scheda del fatturato |
 | Etichetta margine | Testo di confronto del margine |
@@ -224,6 +225,8 @@ Prodotti per l'80% del fatturato =
 <details><summary>Formule</summary>
 
 ```dax
+Cliente selezionato = SELECTEDVALUE ( Cliente[Cliente], "Scegli un cliente dalla pagina Clienti" )
+
 Aggiornato al =
     VAR k = CALCULATE ( MAX ( Vendite[ChiaveData] ), REMOVEFILTERS () )
     RETURN

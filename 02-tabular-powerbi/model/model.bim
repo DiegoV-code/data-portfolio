@@ -856,6 +856,19 @@
             "formatString": "#,0"
           },
           {
+            "name": "Cliente selezionato",
+            "expression": "SELECTEDVALUE ( Cliente[Cliente], \"Scegli un cliente dalla pagina Clienti\" )",
+            "displayFolder": "Report",
+            "description": "Nome mostrato nella pagina di dettaglio",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
             "name": "Aggiornato al",
             "expression": [
               "VAR k = CALCULATE ( MAX ( Vendite[ChiaveData] ), REMOVEFILTERS () )",

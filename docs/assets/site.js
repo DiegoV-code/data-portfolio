@@ -441,7 +441,7 @@
 
   function rail(strip) {
     const cards = $$(".card", strip), arrows = $(".arrows", strip.parentElement), [back, next] = $$("button", arrows);
-    const far = () => strip.scrollWidth - strip.clientWidth, pitch = () => cards[1].offsetLeft - cards[0].offsetLeft;
+    const end = cards[cards.length - 1], far = () => Math.max(0, end.offsetLeft + end.offsetWidth + cards[0].offsetLeft - strip.clientWidth), pitch = () => cards[1].offsetLeft - cards[0].offsetLeft;
     const go = left => strip.scrollTo({ left: Math.round(left / pitch()) * pitch(), behavior: calm ? "instant" : "smooth" });
     const step = side => go(strip.scrollLeft + side * pitch() * Math.max(1, Math.floor((strip.clientWidth - 2 * cards[0].offsetLeft) / pitch())));
 
@@ -484,7 +484,7 @@
   function details() {
     const enter = (selector, start) => $$(selector).forEach(el => ScrollTrigger.create({ trigger: el, start, once: true, onEnter: () => el.classList.add("in") }));
     enter(".panels, .checks", "top 62%");
-    enter(".rail", "top 82%");
+    enter(".rail", "top 90%");
 
     // I disegni si compongono quando si vedono, anche quelli che arrivano scorrendo le card
     const seen = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {

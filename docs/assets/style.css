@@ -193,8 +193,8 @@ a { color: inherit; }
 .rail.long { cursor: grab; }
 .rail.drag { cursor: grabbing; }
 .card { flex: none; scroll-snap-align: start; }
-.js .rail:not(.in) .card { transform: translateX(min(60vw, 32rem)); }
-.js .in .card { transition: transform .85s cubic-bezier(.2, .75, .2, 1) calc(var(--n) * 70ms); }
+.js .rail:not(.in) .card { transform: translateX(100vw); }
+.js .in .card { transition: transform .95s cubic-bezier(.2, .75, .2, 1) calc(var(--n) * 70ms); }
 @media (pointer: coarse) { .rail { scroll-snap-type: x mandatory; } }
 
 .jobs .card { display: flex; flex-direction: column; gap: 2.25rem; width: min(82vw, 28rem); padding: clamp(1.5rem, 2.2vw, 2.125rem); border-radius: 1.5rem; background: var(--cobalt); color: var(--white); }

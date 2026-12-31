@@ -1175,6 +1175,14 @@
             "isAvailableInMdx": false
           },
           {
+            "name": "ResiduoBackorder",
+            "dataType": "int64",
+            "sourceColumn": "IsBackorderResidual",
+            "summarizeBy": "none",
+            "isHidden": true,
+            "isAvailableInMdx": false
+          },
+          {
             "name": "Consegnata",
             "dataType": "int64",
             "sourceColumn": "IsDelivered",
@@ -1327,6 +1335,20 @@
             "displayFolder": "Consegne",
             "description": "Consegnati dopo la data prevista",
             "formatString": "#,0"
+          },
+          {
+            "name": "Ritardi da residuo di backorder",
+            "expression": "CALCULATE ( [Numero ordini], Ordini[ResiduoBackorder] = 1, Ordini[Consegnata] = 1, Ordini[InOrario] = 0 )",
+            "displayFolder": "Consegne",
+            "description": "Ordini in ritardo che spediscono merce mancante a un ordine precedente",
+            "formatString": "#,0"
+          },
+          {
+            "name": "% ritardi da backorder",
+            "expression": "DIVIDE ( [Ritardi da residuo di backorder], [Ordini in ritardo] )",
+            "displayFolder": "Consegne",
+            "description": "Quota dei ritardi dovuta a merce mancante al primo ordine",
+            "formatString": "#,0.0%;-#,0.0%;#,0.0%"
           },
           {
             "name": "Puntualità consegne",
@@ -1544,6 +1566,27 @@
             ],
             "displayFolder": "Report",
             "description": "Testo di confronto del backorder",
+            "isHidden": true,
+            "annotations": [
+              {
+                "name": "BestPracticeAnalyzer_IgnoreRules",
+                "value": "{\"RuleIDs\": [\"INTEGER_FORMATTING\", \"UNNECESSARY_MEASURES\"]}"
+              }
+            ]
+          },
+          {
+            "name": "Nota ritardi",
+            "expression": [
+              "VAR v = [% ritardi da backorder]",
+              "RETURN",
+              "    IF (",
+              "        ISBLANK ( v ),",
+              "        \"Nessun ordine in ritardo nel periodo\",",
+              "        FORMAT ( v, \"0.0%\" ) & \" sono residui di un backorder\"",
+              "    )"
+            ],
+            "displayFolder": "Report",
+            "description": "Testo sopra il grafico dei ritardi",
             "isHidden": true,
             "annotations": [
               {

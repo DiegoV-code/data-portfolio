@@ -109,6 +109,8 @@ Test-Measure 'Giorni medi di consegna' 'Giorni medi di consegna' "SELECT AVG(CAS
 Test-Measure 'Consegne previste nel 2016 (relazione inattiva)' 'Quantità in consegna prevista' "SELECT SUM(Quantity) FROM rpt.Orders WHERE ExpectedDeliveryDateKey BETWEEN 20160101 AND 20161231" 'Calendario[Anno] = 2016'
 Test-Measure 'Quantità consegnata nel 2015 (relazione inattiva)' 'Quantità consegnata' "SELECT SUM(PickedQuantity) FROM rpt.Orders WHERE DeliveryDateKey BETWEEN 20150101 AND 20151231" $y2015
 Test-Value 'Fasce di ritardo: ordini oltre 7 giorni' (Get-Dax '[Numero ordini]' 'Ordini[Fascia di ritardo] = "Oltre 7 giorni"') (Get-Sql "SELECT COUNT(DISTINCT OrderID) FROM rpt.Orders WHERE DaysLate > 7")
+Test-Measure 'Ritardi da residuo di backorder, 2015' 'Ritardi da residuo di backorder' "SELECT COUNT(DISTINCT o.OrderID) $o WHERE o.DaysLate > 0 AND o.IsBackorderResidual = 1 AND d.Year = 2015" $y2015
+Test-Measure '% ritardi da backorder' '% ritardi da backorder' "SELECT CAST(COUNT(DISTINCT IIF(o.IsBackorderResidual = 1, o.OrderID, NULL)) AS float) / COUNT(DISTINCT o.OrderID) $o WHERE o.DaysLate > 0"
 
 '--- Completezza del caricamento'
 Test-Value 'Righe della tabella Vendite' (Get-Dax 'COUNTROWS(Vendite)') (Get-Sql 'SELECT COUNT(*) FROM rpt.Sales')

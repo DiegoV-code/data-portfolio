@@ -364,6 +364,8 @@ Ordini con backorder = CALCULATE ( [Numero ordini], Ordini[ConBackorder] = 1 )
 | Ordini consegnati | Ordini con consegna confermata |
 | Ordini in orario | Consegnati entro la data prevista |
 | Ordini in ritardo | Consegnati dopo la data prevista |
+| Ritardi da residuo di backorder | Ordini in ritardo che spediscono merce mancante a un ordine precedente |
+| % ritardi da backorder | Quota dei ritardi dovuta a merce mancante al primo ordine |
 | Puntualità consegne | Quota di ordini consegnati entro la data prevista |
 | Giorni medi di consegna | Dall'ordine alla consegna confermata, media per ordine |
 | Giorni medi di ritardo | Solo gli ordini in ritardo |
@@ -378,6 +380,10 @@ Ordini consegnati = CALCULATE ( [Numero ordini], Ordini[Consegnata] = 1 )
 Ordini in orario = CALCULATE ( [Numero ordini], Ordini[InOrario] = 1 )
 
 Ordini in ritardo = [Ordini consegnati] - [Ordini in orario]
+
+Ritardi da residuo di backorder = CALCULATE ( [Numero ordini], Ordini[ResiduoBackorder] = 1, Ordini[Consegnata] = 1, Ordini[InOrario] = 0 )
+
+% ritardi da backorder = DIVIDE ( [Ritardi da residuo di backorder], [Ordini in ritardo] )
 
 Puntualità consegne = DIVIDE ( [Ordini in orario], [Ordini consegnati] )
 
@@ -455,6 +461,7 @@ Variazione % ordini =
 | Etichetta puntualità | Testo di confronto della puntualità |
 | Etichetta evasione | Testo di confronto dell'evasione |
 | Etichetta backorder | Testo di confronto del backorder |
+| Nota ritardi | Testo sopra il grafico dei ritardi |
 | Colore ordini | Verde se cresce |
 | Colore puntualità | Verde se migliora |
 | Colore evasione | Verde se migliora |
@@ -497,6 +504,15 @@ Etichetta backorder =
             ISBLANK ( v ),
             "Scegli un anno per il confronto",
             IF ( v >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( v ), "0.0" ) & " pp" & " sull'anno precedente"
+        )
+
+Nota ritardi =
+    VAR v = [% ritardi da backorder]
+    RETURN
+        IF (
+            ISBLANK ( v ),
+            "Nessun ordine in ritardo nel periodo",
+            FORMAT ( v, "0.0%" ) & " sono residui di un backorder"
         )
 
 Colore ordini =

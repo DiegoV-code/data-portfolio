@@ -1,10 +1,36 @@
-# Portfolio: dal database all'AI
+# Portfolio dati: dal database al report, fino all'AI
 
-Quattro progetti collegati, tutti sul dataset di esempio **WideWorldImporters** di Microsoft.
+[![data-warehouse](https://github.com/DiegoV-code/data-portfolio/actions/workflows/data-warehouse.yml/badge.svg)](https://github.com/DiegoV-code/data-portfolio/actions/workflows/data-warehouse.yml)
 
-| # | Progetto | Contenuto | Stato |
+Quattro progetti collegati sullo stesso caso: le vendite di **WideWorldImporters**, il database di esempio di
+Microsoft per un grossista. Ogni progetto usa quello che ha costruito il precedente.
+
+```mermaid
+flowchart LR
+    SRC[("WideWorldImporters<br/>database transazionale")] -->|ETL incrementale| DWH[("WWI_DWH<br/>data warehouse a stella")]
+    DWH -->|viste rpt| TAB["Modello Tabular<br/>misure DAX, sicurezza"]
+    TAB --> PBI["Report Power BI"]
+    DWH -.-> N8N["Automazioni n8n<br/>(da fare)"]
+    TAB -.-> AI["Server MCP, skill, plugin<br/>(da fare)"]
+```
+
+| # | Progetto | Cosa mostra | Stato |
 |---|---|---|---|
-| 1 | [Data warehouse](01-data-warehouse/) | SQL Server: staging, DT_/FT_, ETL incrementale, viste | completato |
-| 2 | [Tabular e Power BI](02-tabular-powerbi/) | Modello Analysis Services, misure DAX, report | completato |
+| 1 | [Data warehouse](01-data-warehouse/) | Modellazione a stella, SCD 2, ETL incrementale, controlli di qualità, prove automatiche in CI, documentazione generata | completato |
+| 2 | [Tabular e Power BI](02-tabular-powerbi/) | 79 misure DAX, gruppo di calcolo, sicurezza dinamica, verifiche DAX contro SQL, report in PBIP | completato |
 | 3 | [Automazioni n8n](03-automazioni-n8n/) | KPI via mail, avvisi scorte, import ordini da Excel | da fare |
 | 4 | [AI](04-ai-mcp/) | Server MCP in Python, skill, plugin | da fare |
+
+## Come si verifica quello che c'è scritto
+
+Ogni numero è controllabile con uno script del repository:
+
+| Cosa | Comando |
+|---|---|
+| Il data warehouse coincide con la sorgente (16 controlli) | `01-data-warehouse/deploy.ps1` |
+| L'ETL si comporta bene nei casi difficili (15 prove) | `01-data-warehouse/tests/run_tests.ps1` |
+| Le misure DAX coincidono con SQL (46 confronti) | `02-tabular-powerbi/scripts/03_verifica.ps1` |
+
+La prima e la seconda riga girano anche in GitHub Actions, su SQL Server per Linux.
+
+I dati sono di esempio: non descrivono aziende o persone reali.

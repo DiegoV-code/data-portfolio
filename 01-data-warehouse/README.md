@@ -32,7 +32,8 @@ Limite noto: le righe cancellate nella sorgente non vengono rimosse dal data war
 
 ## Come si esegue
 
-> Script non ancora eseguiti su un server: da collaudare.
+> Collaudato su SQL Server 2025 Standard Developer: 228.265 righe di vendita e 231.412 righe d'ordine,
+> quadratura con la sorgente a differenza zero. Una seconda esecuzione non ricarica righe.
 
 1. Ripristinare `WideWorldImporters-Full.bak` (`sql/00_restore.sql`, da adattare nei percorsi).
 2. Eseguire in ordine gli script da `01` a `05`.

@@ -3,7 +3,7 @@ GO
 ;WITH d AS (
     SELECT CAST('20130101' AS date) AS d
     UNION ALL
-    SELECT DATEADD(day, 1, d) FROM d WHERE d < '20201231'
+    SELECT DATEADD(day, 1, d) FROM d WHERE d < '20301231'
 )
 INSERT dw.DT_Date (DateKey, [Date], [Year], [Quarter], [Month], MonthName, YearMonth, WeekDayNumber, IsWeekend)
 SELECT CONVERT(int, CONVERT(char(8), d, 112)), d, YEAR(d), DATEPART(quarter, d), MONTH(d),

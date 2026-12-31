@@ -1,6 +1,8 @@
 # Data warehouse delle vendite su WideWorldImporters
 
-Data warehouse a stella in SQL Server, caricato in modo incrementale dal database transazionale, con controlli di qualità contro la sorgente, prove automatiche su database usa e getta e documentazione generata dal database.
+[![data-warehouse](https://github.com/DiegoV-code/data-portfolio/actions/workflows/data-warehouse.yml/badge.svg)](https://github.com/DiegoV-code/data-portfolio/actions/workflows/data-warehouse.yml)
+
+Data warehouse a stella in SQL Server, caricato in modo incrementale dal database transazionale, con controlli di qualità contro la sorgente, prove automatiche in CI e documentazione generata dal database.
 
 | | |
 |---|---|
@@ -112,6 +114,8 @@ Gli script in `sql/` sono rieseguibili e vanno in ordine; `deploy.ps1` passa le 
 11. Consegna, puntualità e fattura annullata riportate sull'ordine
 12. Errore a metà caricamento: dati e watermark invariati, errore registrato
 13. I controlli di qualità intercettano un dato mancante
+
+La stessa prova gira in [GitHub Actions](../.github/workflows/data-warehouse.yml) su un SQL Server Linux pulito, a ogni modifica del warehouse.
 
 ## Esercizio
 
